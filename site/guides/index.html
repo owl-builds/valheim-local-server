@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Инструкции по модам - Valheim Local Server</title>
+  <meta name="description" content="Практические инструкции для игроков сборки Valheim 1.0 Vanilla+: стройка, 3D-наклон, ровные сундуки, автовозврат щита, стрелы, лошади, корабли, порталы и обновление в Gale.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="Valheim Local Server - на главную">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 2.5L5.5 7.5V16.8C5.5 24.4 10.8 30.7 18 33.5C25.2 30.7 30.5 24.4 30.5 16.8V7.5L18 2.5Z" fill="#12161D" stroke="#C99A49" stroke-width="1.8"/>
+          <path d="M18 7.5V27.5M18 11.5L12.5 17M18 11.5L23.5 17M14.2 22.8L18 19L21.8 22.8" stroke="#D8AD5E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span>Valheim Local Server</span>
+          <span class="brand-sub">Портал игрока · Инструкции</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">Меню</button>
+
+      <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
+        <a class="nav-link" href="../">Главная</a>
+        <a class="nav-link" href="../modpack/">Сборка модов</a>
+        <a class="nav-link active" href="./">Инструкции</a>
+        <a class="nav-link" href="../hotkeys/">Клавиши</a>
+        <a class="nav-link" href="../changelog/">Патчноуты</a>
+        <a class="nav-link nav-ext" href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-compact">
+      <div class="container hero-inner">
+        <span class="badge"><span class="badge-dot"></span>Проверенные гайды · 16 карточек</span>
+        <h1>Инструкции по модам сборки</h1>
+        <p class="hero-lead">Короткие и понятные памятки по всем основным возможностям сборки Vanilla+: от ровных сундуков и 3D-наклона до приручения лошадей, автовозврата щита и обновления профиля в Gale. У каждой карточки есть своя ссылка.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 28px;">
+      <div class="container">
+        <div class="toolbar">
+          <div class="search-row">
+            <div class="search-box">
+              <input class="search-input" id="searchInput" type="search" placeholder="Поиск по названию, действию или клавише (например: щит, лошадь, G, F6)..." autocomplete="off">
+            </div>
+            <div class="count-pill" id="countPill">Показано: <strong>0</strong> из 0</div>
+          </div>
+          <div class="filter-pills" id="categoryPills" role="tablist" aria-label="Фильтр по разделам инструкций"></div>
+        </div>
+
+        <div class="guides-grid" id="guidesGrid"></div>
+
+        <div class="hotkey-banner">
+          <div>
+            <h3>Нужна вся раскладка на одной схеме или история последних правок?</h3>
+            <p>Откройте интерактивную карту клавиш с готовой шпаргалкой или свежий патчноут последнего обновления.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a class="btn btn-primary btn-sm" href="../hotkeys/">Карта клавиш -&gt;</a>
+            <a class="btn btn-sm" href="../changelog/">Патчноуты -&gt;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright (c) 2026 Artem Efimenko (owl-builds) · PolyForm Noncommercial License 1.0.0</div>
+      <div class="footer-links">
+        <a href="../">Главная</a>
+        <a href="../modpack/">Сборка модов</a>
+        <a href="./">Инструкции</a>
+        <a href="../hotkeys/">Клавиши</a>
+        <a href="../changelog/">Патчноуты</a>
+        <a href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="site-toast" id="siteToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var navToggle = document.getElementById('navToggle');
+      var siteNav = document.getElementById('siteNav');
+      if (navToggle && siteNav) {
+        navToggle.addEventListener('click', function () {
+          var open = siteNav.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var FALLBACK_DATA = {
+        updatedAt: '2026-12-23',
+        categories: [
+          { id: 'build', label: 'Стройка' },
+          { id: 'combat', label: 'Бой и лут' },
+          { id: 'world', label: 'Транспорт и мир' },
+          { id: 'base', label: 'База и крафт' },
+          { id: 'coop', label: 'Кооп и старт' }
+        ],
+        guides: [
+          {
+            id: 'build-camera-move',
+            category: 'build',
+            title: 'Свободная камера стройки и перенос построек',
+            subtitle: 'Build Camera, ZenRedecorate',
+            keys: [
+              { k: 'B', d: 'свободная камера' },
+              { k: 'G + ЛКМ', d: 'перенести постройку или сундук' },
+              { k: 'Shift', d: 'без привязки' },
+              { k: 'Shift + СКМ', d: 'копировать деталь' },
+              { k: 'СКМ', d: 'разобрать' }
+            ],
+            steps: [
+              'Возьмите строительный молоток и нажмите [[B]], чтобы взлететь в свободную камеру: удобно ставить крыши, балки и мосты без падений. Вниз камера опускается через [[Ctrl]].',
+              'Чтобы переставить уже готовый сундук, шкаф или декор без разборки, удерживайте [[G]] и нажмите [[ЛКМ]]. Содержимое сундуков сохраняется прямо внутри.',
+              'Зажмите [[Shift]], если нужно поставить деталь плавно без автоматической привязки к соседним элементам.',
+              'Нажмите [[Shift + СКМ]] по любой детали, чтобы сразу выбрать её в молотке (режим пипетки), или просто [[СКМ]] для разборки.'
+            ],
+            tip: 'Клавиши разведены: перенос предметов закреплён за G, поэтому Ctrl спокойно используется для 3D-наклона деталей и спуска камеры.'
+          },
+          {
+            id: 'gizmo-3d-rotation',
+            category: 'build',
+            title: '3D-вращение и наклон деталей',
+            subtitle: 'Gizmo',
+            keys: [
+              { k: 'Колесо', d: 'ось Y' },
+              { k: 'Ctrl + Колесо', d: 'наклон X' },
+              { k: 'Alt + Колесо', d: 'наклон Z' },
+              { k: 'Shift + V', d: 'сброс угла' },
+              { k: '~', d: 'режим вращения' },
+              { k: 'N', d: 'копия угла' },
+              { k: 'PgUp / PgDn', d: 'шаг угла' }
+            ],
+            steps: [
+              'Обычное вращение [[Колесо]] крутит деталь вокруг вертикальной оси Y.',
+              'Удерживайте [[Ctrl + Колесо]] для наклона по оси X и [[Alt + Колесо]] для наклона по оси Z. В режиме молотка подсказка главных клавиш видна прямо на экране.',
+              'Чтобы мгновенно выровнять деталь обратно в ноль, нажмите [[Shift + V]].',
+              'Клавиша [[~]] переключает режим вращения, [[N]] копирует угол у детали под прицелом, а [[PgUp]] и [[PgDn]] меняют шаг деления угла.'
+            ],
+            tip: 'Если нужно подогнать угол ровно под скат крыши, удобнее навести на готовую стропилину и нажать N.'
+          },
+          {
+            id: 'snaps-chests-fences',
+            category: 'build',
+            title: 'Точные привязки, ровные сундуки и заборы',
+            subtitle: 'Extra Snap Points, FenceSnap',
+            keys: [
+              { k: 'F6', d: 'ручной режим' },
+              { k: 'F7', d: 'расширенный режим' },
+              { k: 'F11', d: 'режим сетки' },
+              { k: 'F8', d: 'шаг сетки' },
+              { k: '[ / ]', d: 'точки стыка (Х / Ъ)' }
+            ],
+            steps: [
+              'В обычном режиме работают чистые базовые привязки без дёрганья и прыжков по лишним точкам.',
+              'Если нужна ювелирная стыковка, включите ручной снайперский режим клавишей [[F6]] (также доступен расширенный режим [[F7]] и сетка [[F11]] с шагом [[F8]]).',
+              'В ручном режиме [[ [ ]] и [[ ] ]] (на русской раскладке Х и Ъ) перебирают точки стыка на самой детали и на цели. Зажатый [[Shift]] листает в обратную сторону.',
+              'Сундуки теперь ставятся в строго вертикальные стопки без лесенки. Уже стоящие старые сундуки можно просто перенести через [[G + ЛКМ]] вместе с лутом.',
+              'Секции заборов и частокола автоматически стыкуются друг с другом без щелей и перекосов на склонах.'
+            ],
+            tip: 'После сложного узла повторно нажмите F6, чтобы вернуть чистый базовый режим привязки.'
+          },
+          {
+            id: 'farm-terrain-decor',
+            category: 'build',
+            title: 'Грядки по сетке, рельеф, архитектура и таблички',
+            subtitle: 'Venture Farm Grid, AdvancedTerrainModifiers, MissingPieces, ComfySigns',
+            keys: [
+              { k: 'Shift + Колесо', d: 'радиус кисти' },
+              { k: 'Alt + Колесо', d: 'плавность кисти' }
+            ],
+            steps: [
+              'Возьмите культиватор: на земле появится ровная сетка посадки, чтобы морковь, репа и другие культуры не мешали друг другу расти.',
+              'У мотыги, лопаты и культиватора доступны квадратные и точные кисти для выравнивания площадок и прокладки ровных дорог. [[Shift + Колесо]] меняет радиус кисти, [[Alt + Колесо]] отвечает за плавность краёв.',
+              'В меню молотка добавлены недостающие ванильные детали: углы, арки, половинки стен и аккуратные перекрытия в оригинальном стиле игры.',
+              'Таблички отображаются чётко издалека и поддерживают теги оформления текста, например цвет и размер: <color=#ffd700>Склад</color> или <size=6>Руда</size>.'
+            ],
+            tip: 'Чтобы быстро убрать ненужную окраску или правку земли на площадке, выберите в мотыге инструмент сброса изменений рельефа.'
+          },
+          {
+            id: 'shield-auto-return',
+            category: 'combat',
+            title: 'Автовозврат щита в левую руку',
+            subtitle: 'ShieldMeBruh',
+            keys: [
+              { k: 'Tab', d: 'открыть сумку' },
+              { k: 'СКМ по щиту', d: 'привязать щит' },
+              { k: 'СКМ по топору', d: 'отвязать щит' }
+            ],
+            steps: [
+              'Откройте инвентарь клавишей [[Tab]] и один раз нажмите [[СКМ]] по своему основному боевому щиту.',
+              'Теперь после переключения с лука, арбалета или двуручного оружия на меч, дубину или копьё щит будет автоматически возвращаться в левую руку.',
+              'Если не хотите, чтобы щит доставался вместе с рабочим топором или киркой, один раз нажмите [[СКМ]] по этому инструменту в сумке.'
+            ],
+            tip: 'Привязка настраивается индивидуально для каждого персонажа и сохраняется между входами в игру.'
+          },
+          {
+            id: 'archery-crossbow-arrows',
+            category: 'combat',
+            title: 'Лучники, подбор стрел и арбалеты',
+            subtitle: 'BetterArchery, SaveCrossbowState',
+            keys: [
+              { k: 'ПКМ', d: 'зум и отмена натяжения' },
+              { k: 'E', d: 'подобрать уцелевшую стрелу' }
+            ],
+            steps: [
+              'При стрельбе из лука удерживайте или нажимайте [[ПКМ]] для прицельного зума и быстрой отмены натяжения тетивы.',
+              'Стрелы больше не чернеют после попадания. Уцелевшие стрелы остаются воткнутыми в землю или стены и подбираются вручную клавишей [[E]] в течение 60 секунд, а сломанные исчезают сразу.',
+              'Во время выстрелов из скрытности отображается понятное уведомление «Скрытая атака» с множителем урона.',
+              'Арбалет автоматически запоминает заряженное состояние: можно убрать его или переключиться на меч, а затем вернуться без повторной перезарядки.'
+            ],
+            tip: 'Улучшенная баллистика делает полёт стрелы ровнее, поэтому в дальних перестрелках берите чуть меньшее упреждение по высоте.'
+          },
+          {
+            id: 'swim-dodge',
+            category: 'combat',
+            title: 'Экипировка в воде и быстрый кувырок',
+            subtitle: 'WieldEquipmentWhileSwimming, DodgeShortcut',
+            keys: [
+              { k: 'Mouse3', d: 'мгновенный кувырок' }
+            ],
+            steps: [
+              'При заходе в воду персонаж больше не убирает оружие, инструменты и факел: удобно отбиваться от мелких врагов на мелководье и не терять свет при переправе.',
+              'Для быстрого переката в сторону движения нажмите боковую кнопку мыши [[Mouse3]] вместо одновременного нажатия блока и прыжка.'
+            ],
+            tip: 'Выделенный кувырок не перехватывает клавишу Alt, поэтому не мешает вращению построек и избранным слотам в сумке.'
+          },
+          {
+            id: 'quick-stack-sort',
+            category: 'base',
+            title: 'Быстрое складывание и сортировка сундуков',
+            subtitle: 'Quick Stack / Sort',
+            keys: [
+              { k: 'P', d: 'сложить по сундукам' },
+              { k: 'O', d: 'сортировка' },
+              { k: 'Alt + ЛКМ', d: 'избранный предмет' },
+              { k: 'Alt + ПКМ', d: 'избранный слот' }
+            ],
+            steps: [
+              'Нажмите [[P]], чтобы быстро разложить совпадающие предметы по ближайшим сундукам вокруг (а если сундук открыт, укладка пойдёт только в него).',
+              'Нажмите [[O]] для аккуратной сортировки открытого сундука или собственного инвентаря. Также доступны кнопки прямо в окне сумки.',
+              'Чтобы нужная вещь, еда или стрелы не улетели на склад при укладке, зажмите [[Alt + ЛКМ]] по предмету или [[Alt + ПКМ]] по слоту и отметьте его избранным.'
+            ],
+            tip: 'Ради честного баланса автопополнение расходников и быстрая кнопка удаления отключены: никто случайно не удалит ценную вещь.'
+          },
+          {
+            id: 'recycle-use-split',
+            category: 'base',
+            title: 'Переработка экипировки, быстрое применение и деление стопок',
+            subtitle: 'Recycle N Reclaim, ZenUseItem, BetterSplitDialog',
+            keys: [
+              { k: 'Ctrl + Z', d: 'отмена разборки (20 сек)' },
+              { k: 'Ctrl + ПКМ', d: 'применить из сумки' }
+            ],
+            steps: [
+              'На родной ремесленной станции (верстак, кузня и другие) откройте вкладку переработки и разберите устаревшее снаряжение с возвратом 50% ресурсов.',
+              'Если разобрали вещь по ошибке, нажмите [[Ctrl + Z]] в течение 20 секунд, чтобы отменить операцию и вернуть предмет.',
+              'В открытой сумке нажмите [[Ctrl + ПКМ]] по предмету, чтобы сразу применить его на объект перед прицелом (алтарь, подставку для трофеев, мангал или табличку) без перекладывания на панель [[1-8]].',
+              'В окне деления стопки теперь доступны удобные кнопки «Мин», «Макс» и прямой ввод точного количества.'
+            ],
+            tip: 'Быстрое применение из сумки особенно выручает при заполнении подставок трофеев и подаче подношений на алтарях.'
+          },
+          {
+            id: 'backpacks-lantern-recipes',
+            category: 'base',
+            title: 'Рюкзаки, поясной фонарь, закрепление и поиск рецептов',
+            subtitle: 'AdventureBackpacks, HipLantern, RecipePinner, VNEI',
+            keys: [
+              { k: 'I', d: 'открыть рюкзак' },
+              { k: 'Ctrl + Y', d: 'сбросить рюкзак' },
+              { k: 'J', d: 'светлячок рюкзака' },
+              { k: 'H / Alt + H', d: 'фонарь / обогрев' },
+              { k: 'СКМ', d: 'закрепить рецепт' },
+              { k: 'F10 / ; / Home', d: 'панель / сбор / стр.' },
+              { k: 'Alt + V / Ctrl + R', d: 'книга / рецепт' }
+            ],
+            steps: [
+              'Рюкзаки открываются клавишей [[I]] и становятся вместительнее с ростом биома и уровня улучшения. Быстрый сброс на землю: [[Ctrl + Y]], переключение встроенного светлячка: [[J]]. Крафт умеет автоматически брать ресурсы из рюкзака.',
+              'Поясной фонарь освобождает обе руки в темноте: [[H]] включает свет, [[Alt + H]] включает дополнительный обогрев (отключается в Горах и Далёком Севере). В выключенном состоянии фонарь сам постепенно подзаряжается.',
+              'Закрепление рецептов на экране: нажмите [[СКМ]] по нужному рецепту на станции или в стройке. [[F10]] скрывает или показывает список, [[;]] открывает сводный перечень сбора ресурсов, [[Home]] переключает страницу.',
+              'Книга рецептов открывается по [[Alt + V]], а [[Ctrl + R]] по предмету сразу показывает его рецепт и станции улучшения. Отображаются только уже открытые вами рецепты.'
+            ],
+            tip: 'Чтобы случайно не сбросить полный рюкзак в бою, быстрый сброс намеренно вынесен на сочетание Ctrl + Y.'
+          },
+          {
+            id: 'horses-taming',
+            category: 'world',
+            title: 'Приручение лошадей, седло и повозка',
+            subtitle: 'OdinHorse',
+            keys: [
+              { k: 'Y + E', d: 'ждать здесь' },
+              { k: 'U + E', d: 'седельные сумки' },
+              { k: 'Alt + R', d: 'снять броню' }
+            ],
+            steps: [
+              'Дикие лошади встречаются в Лугах. Не бейте их: бросьте рядом морковь, малину, чернику или морошку и тихо отойдите, чтобы не пугать животное.',
+              'Пока лошадь спокойна и сыта, идёт приручение (около 26 минут игрового времени). Следите за облаком сердечек над головой.',
+              'Для верховой езды и перевозки груза скрафтите седло или конную повозку по оригинальным рецептам, затем наденьте седло на приручённую лошадь.',
+              'Управление: удерживайте [[Y]] и нажмите [[E]], чтобы оставить коня ждать на месте; удерживайте [[U]] и нажмите [[E]] для доступа к сумкам (если включены); нажмите [[Alt + R]] для снятия брони. Из седла можно атаковать и стрелять из лука.'
+            ],
+            tip: 'Заведите сразу двух лошадей в загон и подкармливайте их: со временем они дадут потомство.'
+          },
+          {
+            id: 'ships-anchor-sled',
+            category: 'world',
+            title: 'Улучшения драккара, якорь и зимние сани',
+            subtitle: 'LongshipUpgrades, BoatAnchor, WinterSled',
+            keys: [
+              { k: 'Shift + E', d: 'бросить / поднять якорь' }
+            ],
+            steps: [
+              'Драккар можно последовательно усиливать: повышать прочность корпуса, расширять трюм и добавлять снаряжение. Улучшать судно и менять носовое украшение может его создатель рядом с нужной ремесленной станцией.',
+              'Чтобы корабль не уносило ветром и волнами на стоянке, у руля нажмите [[Shift + E]] и опустите якорь. Тем же сочетанием якорь поднимается перед отплытием.',
+              'В зимний сезон и в горах используйте деревянные сани: они уверенно скользят по снегу и замёрзшей воде и помогают быстрее перевозить добычу.'
+            ],
+            tip: 'Перед дальней морской экспедицией заранее улучшите корпус и трюм драккара прямо у причала базы.'
+          },
+          {
+            id: 'portals-network-pets',
+            category: 'world',
+            title: 'Сеть порталов, превью и перенос животных',
+            subtitle: 'XPortalNetworks, PortalPreview, TeleportCreatures',
+            keys: [
+              { k: 'Shift + Влево / Вправо', d: 'режим союзников' }
+            ],
+            steps: [
+              'Вместо десятков парных рамок работает удобная сеть порталов: откройте портал и выберите нужную точку назначения из общего списка по названию.',
+              'Новые порталы по умолчанию создаются приватными, чтобы никто случайно не переименовал ваш личный вход. Общий доступ переключается прямо в настройках портала.',
+              'При взгляде на активный портал отображается небольшое превью локации на другом конце, чтобы не путать направления.',
+              'Приручённые питомцы и лошади могут проходить через порталы вместе с вами. Режим захвата союзников переключается сочетанием [[Shift + Стрелка влево]] и [[Shift + Стрелка вправо]].'
+            ],
+            tip: 'Дайте порталам короткие понятные названия с зоной, например «База - Склад» или «Болото - Железо», чтобы список легко читался.'
+          },
+          {
+            id: 'seasons-barrels-nature',
+            category: 'world',
+            title: 'Времена года, бочки для еды и уход за базой',
+            subtitle: 'Seasons, OdinsFoodBarrels, PlantEverything, StumpsRegrow, NoRainDamage',
+            keys: [],
+            steps: [
+              'В мире регулярно сменяются весна, лето, осень и зима: меняются цвет листвы, погода и состояние воды (зимой побережье и реки замерзают).',
+              'На кухне и складе ставьте тематические бочки и корзины для еды и урожая: они красиво смотрятся и помогают аккуратно рассортировать продукты.',
+              'Культиватор позволяет высаживать кусты малины, черники, грибы, чертополох, цветы и декоративные деревья прямо возле своей базы.',
+              'Оставленные после рубки пни постепенно отрастают обратно в деревья (примерно через 2 часа), помогая сохранять живой лес вокруг поселения.',
+              'Открытые деревянные постройки, пирсы и мосты больше не темнеют и не разрушаются от дождя.'
+            ],
+            tip: 'Если хотите вырастить лес быстрее вокруг новой базы, оставляйте пни нетронутыми вместо выкорчёвывания.'
+          },
+          {
+            id: 'coop-sleep-map-ping',
+            category: 'coop',
+            title: 'Кооператив: сон, стол картографа, пинги и 1-е лицо',
+            subtitle: 'SleepSkip, JustSleep, Better Cartography Table, QuickPing, FirstPersonMode',
+            keys: [
+              { k: 'E / Shift + E', d: 'занять / спать' },
+              { k: 'T / Alt + T', d: 'пинг / пинг с названием' },
+              { k: 'Alt + M', d: 'список меток карты' },
+              { k: 'Shift + H', d: 'вид от 1-го лица' },
+              { k: 'Shift + PgUp / PgDn', d: 'угол обзора' }
+            ],
+            steps: [
+              'Для пропуска ночи достаточно, чтобы в кроватях оказались хотя бы 50% игроков (минимум 2 человека): запустится удобное голосование.',
+              'У любой кровати [[E]] закрепляет точку возрождения, а [[Shift + E]] позволяет просто поспать, не перезаписывая домашнюю кровать.',
+              'На общем столе картографа обмен открытыми зонами карты работает аккуратно и больше не перемешивает личные метки команды.',
+              'Нажмите [[T]], чтобы быстро отметить руду, вход или точку под прицелом, либо [[Alt + T]] для пинга с выбором названия и иконки. Полный список меток карты с поиском открывается по [[Alt + M]].',
+              'Для глубокого погружения или осмотра интерьеров нажмите [[Shift + H]] (вид от первого лица), а угол обзора настраивается через [[Shift + PgUp]] и [[Shift + PgDn]].'
+            ],
+            tip: 'Перед походом в новый биом запишите разведку на стол картографа, чтобы остальные участники могли спокойно её скопировать.'
+          },
+          {
+            id: 'gale-update-guide',
+            category: 'coop',
+            title: 'Как обновиться в Gale за 3 шага',
+            subtitle: 'Единая инструкция для всех участников',
+            keys: [
+              { k: '1', d: 'закрыть игру' },
+              { k: '2', d: 'обновить профиль' },
+              { k: '3', d: 'Launch modded' }
+            ],
+            steps: [
+              'Закройте Valheim и запустите Gale Mod Manager.',
+              'Возьмите свежий код профиля сборки из закреплённого сообщения командного чата и импортируйте или обновите свой профиль.',
+              'Дождитесь окончания загрузки и установки всех 76 пакетов, затем нажмите [[Launch modded]] для входа на сервер.'
+            ],
+            tip: 'Не добавляйте и не удаляйте моды вручную по одному: импорт актуального кода профиля гарантирует одинаковые версии и настройки у всей команды.'
+          }
+        ]
+      };
+
+      var state = {
+        categories: [],
+        guides: [],
+        catLabels: {},
+        activeCat: 'ALL',
+        query: ''
+      };
+
+      var searchInput = document.getElementById('searchInput');
+      var pillsEl = document.getElementById('categoryPills');
+      var gridEl = document.getElementById('guidesGrid');
+      var countPill = document.getElementById('countPill');
+      var toastEl = document.getElementById('siteToast');
+      var toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatRichText(text) {
+        var safe = escapeHtml(text);
+        return safe.replace(/\[\[\s*(.*?)\s*\]\]/g, function (_, key) {
+          return '<kbd class="kbd">' + key + '</kbd>';
+        });
+      }
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2300);
+      }
+
+      function copyAnchorLink(id) {
+        var baseUrl = window.location.href.split('#')[0];
+        var fullUrl = baseUrl + '#' + id;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullUrl).then(function () {
+            showToast('Ссылка на инструкцию скопирована!');
+          }).catch(function () {
+            fallbackCopy(fullUrl);
+          });
+        } else {
+          fallbackCopy(fullUrl);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Ссылка на инструкцию скопирована!');
+        } catch (err) {
+          showToast('Не удалось скопировать ссылку');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function highlightHash(shouldScroll) {
+        var hash = (window.location.hash || '').replace(/^#/, '');
+        gridEl.querySelectorAll('.guide-card.is-target').forEach(function (card) {
+          card.classList.remove('is-target');
+        });
+        if (!hash) return;
+        var target = document.getElementById(hash);
+        if (target && target.classList.contains('guide-card')) {
+          target.classList.add('is-target');
+          if (shouldScroll) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }
+
+      function renderPills() {
+        var counts = { ALL: state.guides.length };
+        state.guides.forEach(function (g) {
+          counts[g.category] = (counts[g.category] || 0) + 1;
+        });
+
+        var html = '<button class="filter-pill ' + (state.activeCat === 'ALL' ? 'active' : '') + '" type="button" data-cat="ALL">Все разделы <span class="pill-cnt">' + counts.ALL + '</span></button>';
+        state.categories.forEach(function (c) {
+          html += '<button class="filter-pill ' + (state.activeCat === c.id ? 'active' : '') + '" type="button" data-cat="' + escapeHtml(c.id) + '">' + escapeHtml(c.label) + ' <span class="pill-cnt">' + (counts[c.id] || 0) + '</span></button>';
+        });
+        pillsEl.innerHTML = html;
+
+        pillsEl.querySelectorAll('.filter-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeCat = btn.getAttribute('data-cat') || 'ALL';
+            renderPills();
+            renderGuides(false);
+          });
+        });
+      }
+
+      function renderGuides(scrollToHash) {
+        var q = (state.query || '').trim().toLowerCase();
+        var filtered = state.guides.filter(function (g) {
+          if (state.activeCat !== 'ALL' && g.category !== state.activeCat) return false;
+          if (!q) return true;
+          var keyText = (g.keys || []).map(function (it) { return it.k + ' ' + it.d; }).join(' ');
+          var hay = [g.id, g.title, g.subtitle || '', state.catLabels[g.category] || '', keyText, (g.steps || []).join(' '), g.tip || ''].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        countPill.innerHTML = 'Показано: <strong>' + filtered.length + '</strong> из ' + state.guides.length;
+
+        if (!filtered.length) {
+          gridEl.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;"><strong>Ничего не найдено</strong>Попробуйте изменить поисковый запрос или сбросить фильтр раздела.</div>';
+          return;
+        }
+
+        var html = '';
+        filtered.forEach(function (g) {
+          var catLabel = state.catLabels[g.category] || g.category;
+          var keysHtml = '';
+          if (g.keys && g.keys.length) {
+            keysHtml = '<div class="guide-keys">' + g.keys.map(function (it) {
+              return '<span class="guide-key-item"><kbd class="kbd">' + escapeHtml(it.k) + '</kbd><span>' + escapeHtml(it.d) + '</span></span>';
+            }).join('') + '</div>';
+          }
+          var stepsHtml = (g.steps || []).map(function (step) {
+            return '<li>' + formatRichText(step) + '</li>';
+          }).join('');
+          var tipHtml = g.tip ? '<div class="guide-tip"><strong>Совет:</strong> ' + formatRichText(g.tip) + '</div>' : '';
+
+          html += '<article class="guide-card" id="' + escapeHtml(g.id) + '">'
+            + '<div class="guide-head">'
+            + '<div>'
+            + '<span class="guide-cat-badge">' + escapeHtml(catLabel) + '</span>'
+            + '<h2 class="guide-title">' + escapeHtml(g.title) + '</h2>'
+            + (g.subtitle ? '<div class="mod-meta">' + escapeHtml(g.subtitle) + '</div>' : '')
+            + '</div>'
+            + '<button class="copy-link-btn" type="button" data-copy-id="' + escapeHtml(g.id) + '">Ссылка</button>'
+            + '</div>'
+            + keysHtml
+            + '<ul class="guide-steps">' + stepsHtml + '</ul>'
+            + tipHtml
+            + '</article>';
+        });
+
+        gridEl.innerHTML = html;
+
+        gridEl.querySelectorAll('[data-copy-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-copy-id');
+            if (id) copyAnchorLink(id);
+          });
+        });
+
+        highlightHash(scrollToHash);
+      }
+
+      function initData(data) {
+        state.categories = Array.isArray(data && data.categories) ? data.categories : FALLBACK_DATA.categories;
+        state.guides = Array.isArray(data && data.guides) ? data.guides : FALLBACK_DATA.guides;
+        state.catLabels = {};
+        state.categories.forEach(function (c) {
+          state.catLabels[c.id] = c.label;
+        });
+        renderPills();
+        renderGuides(true);
+      }
+
+      searchInput.addEventListener('input', function () {
+        state.query = searchInput.value || '';
+        renderGuides(false);
+      });
+
+      window.addEventListener('hashchange', function () {
+        highlightHash(true);
+      });
+
+      if (window.location.protocol === 'file:') {
+        initData(FALLBACK_DATA);
+      } else {
+        fetch('../data/guides.json', { cache: 'no-cache' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(initData)
+          .catch(function () {
+            initData(FALLBACK_DATA);
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
