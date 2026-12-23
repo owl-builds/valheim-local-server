@@ -804,7 +804,7 @@ namespace ValheimServerPanel
         private async Task RunSelfTestAsync()
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] === ValheimServerPanel v2.3 --self-test ===");
+            sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] === ValheimServerPanel v2.3.1 --self-test ===");
             bool savedCollapsed = _manager.Config.InspectorCollapsed;
             string previewsDir = Path.Combine(_manager.LogsDir, "release_previews");
             Directory.CreateDirectory(previewsDir);
@@ -860,7 +860,8 @@ namespace ValheimServerPanel
                 // 5. 05_mod_cfg_pinned_ru.png - русский редактор .cfg модов (закреп + рекомендации)
                 bool p05 = false;
                 bool modCatalogLoaded = false;
-                if (parsedCfgs.Count > 0)
+                bool cfgEditorRequired = parsedCfgs.Count > 0;
+                if (cfgEditorRequired)
                 {
                     var cfgWin = new ModConfigEditorWindow(_manager.ServerConfigDir, null)
                     {
@@ -873,6 +874,11 @@ namespace ValheimServerPanel
                     await Task.Delay(260);
                     p05 = cfgWin.RenderPreviewToPng(Path.Combine(previewsDir, "05_mod_cfg_pinned_ru.png"));
                     cfgWin.ForceCloseForSelfTest();
+                }
+                else
+                {
+                    // На чистой установке до первого синка модов проверяем загрузку каталога напрямую
+                    modCatalogLoaded = ModConfigCatalogService.Load(_manager.ToolsRoot).IsLoaded;
                 }
 
                 // 6. 06_automation_and_doctor.png - Автоматизация: Расписание и автостоп (без скролла)
@@ -1192,21 +1198,24 @@ namespace ValheimServerPanel
                 bool allowWhenStopped = ServerManager.CanExitSafely(false, ServerStateKind.Stopped, false, false);
                 bool exitGuardOk = guardWhenRunning && guardWhenSaving && guardWhenBackup && guardWhenStopping && allowWhenStopped;
 
+                bool bridgeDllExists = File.Exists(Path.Combine(_manager.ServerBepInExDir, @"plugins\_ValheimPanelBridge\ValheimPanelBridge.dll"));
                 bool bridgeHiddenInMods = !_allModsCache.Any(m => m.IsInternalBridge || string.Equals(m.PackageId, "_ValheimPanelBridge", StringComparison.OrdinalIgnoreCase));
                 int problemsCount = _manager.CollectAllProblems().Count;
                 int bindingErrCount = App.BindingErrors.Count;
-                bool previewsOk = p01 && p02 && p03 && p04 && p05 && p06 && p07 && p08 && p09 && p10 && p11 && p12 && p13 && p14 && p15 && p16 && p17 && p18;
+                bool p05CheckOk = !cfgEditorRequired || p05;
+                bool previewsOk = p01 && p02 && p03 && p04 && p05CheckOk && p06 && p07 && p08 && p09 && p10 && p11 && p12 && p13 && p14 && p15 && p16 && p17 && p18;
 
                 sb.AppendLine($"ToolsRoot      : {_manager.ToolsRoot}");
                 sb.AppendLine($"Config         : ServerName={_manager.Config.ServerName}, World={_manager.Config.WorldName}, Port={_manager.Config.Port}");
+                sb.AppendLine($"BridgeDll      : Present={bridgeDllExists}");
                 sb.AppendLine($"ZeroTier       : Connected={_lastNetDiag.ZeroTierConnected}, Addr={_lastNetDiag.FriendAddress}, LAN={_lastNetDiag.LanIp}");
                 sb.AppendLine($"Firewall       : {_lastNetDiag.FirewallStatusText} (Private={_lastNetDiag.FirewallPrivateOk}, Public={_lastNetDiag.FirewallPublicOk})");
                 sb.AppendLine($"ServerProcess  : Running={realSnap.IsRunning}, PID={realSnap.Pid}, RAM={realSnap.RamGb:0.00} GB, CPU={realSnap.CpuPercent:0.0}%");
                 sb.AppendLine($"BridgeOnline   : {_lastBridgeStatus?.Ok == true} (State={_lastBridgeStatus?.State ?? "n/a"}, TickRate={_lastBridgeStatus?.TickRate ?? 0:0.0})");
-                sb.AppendLine($"Diagnostics    : ServerExe={_lastDiagnostics.ServerExeOk}, Doorstop={_lastDiagnostics.DoorstopOk}, Gale={_lastDiagnostics.GaleProfileOk}, Issues={_lastDiagnostics.Issues.Count}");
+                sb.AppendLine($"Diagnostics    : ServerExe={_lastDiagnostics.ServerExeOk}, Doorstop={_lastDiagnostics.DoorstopOk}, Gale={_lastDiagnostics.GaleProfileOk}, Bridge={_lastDiagnostics.BridgeOk}, Issues={_lastDiagnostics.Issues.Count}");
                 sb.AppendLine($"ProblemsCount  : {problemsCount}");
                 sb.AppendLine($"WorldSaveFact  : {_lastDiagnostics.WorldSave.Summary}");
-                sb.AppendLine($"CfgEditorFiles : {parsedCfgs.Count} (ParserOk={cfgParserOk}, ModCatalogLoaded={modCatalogLoaded})");
+                sb.AppendLine($"CfgEditorFiles : {parsedCfgs.Count} (ParserOk={(cfgEditorRequired ? cfgParserOk.ToString() : "SKIP_CLEAN")}, ModCatalogLoaded={modCatalogLoaded})");
                 sb.AppendLine($"CuratedCatalog : {curatedCount} (Ok={curatedCatalogOk})");
                 sb.AppendLine($"GaleLabelCheck : {(galeLabelOk ? "PASS" : "FAIL")} ({galeComboText})");
                 sb.AppendLine($"SettingsNoScrl : {(settingsNoScrollOk ? "PASS" : "FAIL")} (General={noScrollGeneral}, World={noScrollWorld}, Perf={noScrollPerf})");
@@ -1234,7 +1243,8 @@ namespace ValheimServerPanel
                 }
                 sb.AppendLine($"UnhandledError : {App.HadUnhandledError}");
 
-                bool allPassed = !App.HadUnhandledError && bindingErrCount == 0 && exitGuardOk && webCompanionOk && previewsOk && cfgParserOk && bridgeHiddenInMods && _tray.IsIconLoaded && settingsNoScrollOk && scheduleNoScrollOk && notificationsNoScrollOk && diskFormatOk && discordSlashOk && discordPanelOk && discordEphemeralOk && discordChronicleOk && discordCmdOk && discordTokenGuardOk && noDefenderCardOk && modCatalogLoaded && curatedCatalogOk && galeLabelOk;
+                bool cfgCheckOk = !cfgEditorRequired || cfgParserOk;
+                bool allPassed = !App.HadUnhandledError && bindingErrCount == 0 && bridgeDllExists && _lastDiagnostics.BridgeOk && exitGuardOk && webCompanionOk && previewsOk && cfgCheckOk && bridgeHiddenInMods && _tray.IsIconLoaded && settingsNoScrollOk && scheduleNoScrollOk && notificationsNoScrollOk && diskFormatOk && discordSlashOk && discordPanelOk && discordEphemeralOk && discordChronicleOk && discordCmdOk && discordTokenGuardOk && noDefenderCardOk && modCatalogLoaded && curatedCatalogOk && galeLabelOk;
                 sb.AppendLine($"RESULT         : {(allPassed ? "PASS" : "FAIL")}");
 
                 File.WriteAllText(Path.Combine(_manager.LogsDir, "panel_selftest.log"), sb.ToString(), new UTF8Encoding(false));
@@ -1252,7 +1262,7 @@ namespace ValheimServerPanel
         private async Task RunPublicPreviewsAsync()
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] === ValheimServerPanel v2.3 --public-previews ===");
+            sb.AppendLine($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] === ValheimServerPanel v2.3.1 --public-previews ===");
             string outputDir = Path.Combine(_manager.ToolsRoot, "docs", "images");
             Directory.CreateDirectory(outputDir);
             bool savedCollapsed = _manager.Config.InspectorCollapsed;
@@ -1718,7 +1728,7 @@ namespace ValheimServerPanel
             string gameVer = !string.IsNullOrWhiteSpace(status?.ValheimVersion)
                 ? status.ValheimVersion.TrimStart('v', 'V')
                 : "1.0.32";
-            TxtSidebarVersion.Text = $"Игра {gameVer} · Панель 2.3";
+            TxtSidebarVersion.Text = $"Игра {gameVer} · Панель 2.3.1";
 
             bool running = snap.IsRunning;
             bool bridgeOnline = running && status?.Ok == true;

@@ -94,6 +94,7 @@ namespace ValheimServerPanel.Services
             Directory.CreateDirectory(LogsDir);
             PanelDiagLog.Initialize(LogsDir);
             Directory.CreateDirectory(BackupsDir);
+            EnsureBridgeDeployed();
             Config = LoadConfig();
             EnsureInitialPathsDetected(saveIfMissing: !skipConfigSave);
             Bridge = new BridgeClient(ToolsRoot);
@@ -205,6 +206,7 @@ namespace ValheimServerPanel.Services
                             string expanded = Environment.ExpandEnvironmentVariables(tplCfg.GaleProfileDir);
                             tplCfg.GaleProfileDir = Directory.Exists(expanded) ? expanded : "";
                         }
+                        ApplyFirstRunDefaults(tplCfg);
                         NormalizeLoadedConfig(tplCfg);
                         Config = tplCfg;
                         return tplCfg;
@@ -213,8 +215,141 @@ namespace ValheimServerPanel.Services
                 catch (Exception ex) { PanelDiagLog.Warn("ServerManager", ex, "чтение server_config.template.json"); }
             }
 
-            Config = new ServerConfig();
+            var fallbackCfg = new ServerConfig();
+            ApplyFirstRunDefaults(fallbackCfg);
+            NormalizeLoadedConfig(fallbackCfg);
+            Config = fallbackCfg;
             return Config;
+        }
+
+        private void ApplyFirstRunDefaults(ServerConfig cfg)
+        {
+            if (string.IsNullOrWhiteSpace(cfg.ServerName) ||
+                string.Equals(cfg.ServerName, "MyValheimServer", StringComparison.OrdinalIgnoreCase))
+            {
+                cfg.ServerName = "Наш сервер Valheim";
+            }
+
+            if (string.IsNullOrWhiteSpace(cfg.WorldName) ||
+                string.Equals(cfg.WorldName, "MyWorld", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(cfg.WorldName, "TestWorld", StringComparison.OrdinalIgnoreCase))
+            {
+                cfg.WorldName = DetectDefaultWorldName();
+            }
+        }
+
+        /// <summary>
+        /// Автоматически подбирает первый реальный мир из %USERPROFILE%\AppData\LocalLow\IronGate\Valheim\worlds_local
+        /// (исключая автобэкапы и TestWorld). Если реальных миров нет, возвращает нейтральное "MyWorld".
+        /// </summary>
+        public string DetectDefaultWorldName()
+        {
+            try
+            {
+                if (Directory.Exists(WorldsLocalDir))
+                {
+                    var found = new List<string>();
+
+                    // Формат Valheim 1.0: подпапка с файлами мира (_main.*, .fwl, .db)
+                    foreach (string dir in Directory.EnumerateDirectories(WorldsLocalDir))
+                    {
+                        string name = Path.GetFileName(dir);
+                        if (string.IsNullOrWhiteSpace(name) ||
+                            name.Contains("_backup_", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(name, "TestWorld", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        bool hasWorldFiles = Directory.EnumerateFiles(dir).Any(f =>
+                        {
+                            string fn = Path.GetFileName(f);
+                            return fn.StartsWith("_main.", StringComparison.OrdinalIgnoreCase) ||
+                                   fn.EndsWith(".fwl", StringComparison.OrdinalIgnoreCase) ||
+                                   fn.EndsWith(".db", StringComparison.OrdinalIgnoreCase);
+                        });
+                        if (hasWorldFiles)
+                            found.Add(name);
+                    }
+
+                    // Legacy-формат: .fwl прямо в worlds_local
+                    foreach (string file in Directory.EnumerateFiles(WorldsLocalDir, "*.fwl"))
+                    {
+                        string name = Path.GetFileNameWithoutExtension(file);
+                        if (string.IsNullOrWhiteSpace(name) ||
+                            name.Contains("_backup_", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(name, "TestWorld", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                        found.Add(name);
+                    }
+
+                    string? best = found
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                        .FirstOrDefault();
+
+                    if (!string.IsNullOrWhiteSpace(best))
+                        return best;
+                }
+            }
+            catch (Exception ex)
+            {
+                PanelDiagLog.Warn("ServerManager", ex, "автопоиск мира в worlds_local");
+            }
+
+            return "MyWorld";
+        }
+
+        /// <summary>
+        /// Автоматически разворачивает встроенный служебный модуль ValheimPanelBridge.dll
+        /// в server_bepinex\plugins\_ValheimPanelBridge\, если рядом с панелью лежит эталонная DLL.
+        /// </summary>
+        public bool EnsureBridgeDeployed() => TryEnsureBridgeDeployed(ToolsRoot, ServerBepInExDir);
+
+        public static bool TryEnsureBridgeDeployed(string toolsRoot, string serverBepInExDir)
+        {
+            if (string.IsNullOrWhiteSpace(serverBepInExDir))
+                return false;
+
+            string targetDll = Path.Combine(serverBepInExDir, @"plugins\_ValheimPanelBridge\ValheimPanelBridge.dll");
+            if (File.Exists(targetDll))
+                return true;
+
+            string baseDir = AppContext.BaseDirectory.TrimEnd('\\', '/');
+            var candidates = new[]
+            {
+                string.IsNullOrWhiteSpace(toolsRoot) ? "" : Path.Combine(toolsRoot, "ValheimPanelBridge.dll"),
+                string.IsNullOrWhiteSpace(toolsRoot) ? "" : Path.Combine(toolsRoot, @"bridge\ValheimPanelBridge.dll"),
+                string.IsNullOrWhiteSpace(toolsRoot) ? "" : Path.Combine(toolsRoot, @"_ValheimPanelBridge\ValheimPanelBridge.dll"),
+                Path.Combine(baseDir, "ValheimPanelBridge.dll"),
+                Path.Combine(baseDir, @"bridge\ValheimPanelBridge.dll"),
+                Path.Combine(baseDir, @"_ValheimPanelBridge\ValheimPanelBridge.dll")
+            };
+
+            foreach (string src in candidates.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    if (!File.Exists(src))
+                        continue;
+
+                    string? targetDir = Path.GetDirectoryName(targetDll);
+                    if (!string.IsNullOrWhiteSpace(targetDir))
+                        Directory.CreateDirectory(targetDir);
+
+                    File.Copy(src, targetDll, overwrite: false);
+                    PanelDiagLog.Info("BridgeDeploy", $"Автоустановка служебного модуля: {src} -> {targetDll}");
+                    return File.Exists(targetDll);
+                }
+                catch (Exception ex)
+                {
+                    PanelDiagLog.Warn("BridgeDeploy", ex, $"автоустановка ValheimPanelBridge.dll из {src}");
+                }
+            }
+
+            return File.Exists(targetDll);
         }
 
         private static void NormalizeLoadedConfig(ServerConfig cfg)
@@ -644,6 +779,8 @@ namespace ValheimServerPanel.Services
                     }
                     _pendingGaleSync = false;
                 }
+
+                EnsureBridgeDeployed();
 
                 string preloaderDll = Path.Combine(ServerBepInExDir, @"core\BepInEx.Preloader.dll");
                 if (!File.Exists(preloaderDll))

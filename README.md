@@ -9,7 +9,7 @@
 Автономная десктопная панель управления выделенным сервером **Valheim 1.0** на базе **BepInEx + Gale Mod Manager + ZeroTier/LAN** в тёмно-золотой теме **Nordic Obsidian**.
 
 - **Сайт проекта:** https://owl-builds.github.io/valheim-local-server/
-- **Скачать релиз v2.3.0:** https://github.com/owl-builds/valheim-local-server/releases/latest
+- **Скачать релиз v2.3.1:** https://github.com/owl-builds/valheim-local-server/releases/latest
 - **Пример Vanilla+ сборки (78 пакетов):** https://owl-builds.github.io/valheim-local-server/modpack/
 - **Интерактивная карта клавиш:** https://owl-builds.github.io/valheim-local-server/hotkeys/
 
@@ -66,10 +66,10 @@
 
 ### Вариант А: готовый архив (рекомендуется)
 
-1. Скачайте `ValheimLocalServer-v2.3.0-win-x64.zip` и `SHA256SUMS.txt` со страницы [GitHub Releases](https://github.com/owl-builds/valheim-local-server/releases/latest).
+1. Скачайте `ValheimLocalServer-v2.3.1-win-x64.zip` и `SHA256SUMS.txt` со страницы [GitHub Releases](https://github.com/owl-builds/valheim-local-server/releases/latest).
 2. Проверьте целостность архива в PowerShell:
    ```powershell
-   Get-FileHash .\ValheimLocalServer-v2.3.0-win-x64.zip -Algorithm SHA256
+   Get-FileHash .\ValheimLocalServer-v2.3.1-win-x64.zip -Algorithm SHA256
    Get-Content .\SHA256SUMS.txt
    ```
    Хеш должен полностью совпадать со строкой в `SHA256SUMS.txt`.

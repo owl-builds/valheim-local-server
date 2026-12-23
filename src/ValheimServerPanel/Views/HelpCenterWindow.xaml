@@ -170,7 +170,7 @@
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource TextMutedBrush}"
                                        Margin="4,0,4,3"/>
-                            <TextBlock Text="Valheim Local Server v2.3.0 - PolyForm Noncommercial 1.0.0"
+                            <TextBlock Text="Valheim Local Server v2.3.1 - PolyForm Noncommercial 1.0.0"
                                        FontSize="10.2"
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        Margin="4,0,4,7"

@@ -1,7 +1,7 @@
 {
   "ServerDir": "",
   "GaleProfileDir": "%APPDATA%\\com.kesomannen.gale\\valheim\\profiles\\valheim\\profiles\\ValheimServer",
-  "ServerName": "MyValheimServer",
+  "ServerName": "Наш сервер Valheim",
   "WorldName": "MyWorld",
   "Port": 2456,
   "Password": "change_me_password",

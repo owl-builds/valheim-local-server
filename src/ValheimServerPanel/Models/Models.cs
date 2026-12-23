@@ -21,7 +21,7 @@ namespace ValheimServerPanel.Models
     {
         public string ServerDir { get; set; } = "";
         public string GaleProfileDir { get; set; } = "";
-        public string ServerName { get; set; } = "MyValheimServer";
+        public string ServerName { get; set; } = "Наш сервер Valheim";
         public string WorldName { get; set; } = "MyWorld";
         public int Port { get; set; } = 2456;
         public string Password { get; set; } = "change_me_password";

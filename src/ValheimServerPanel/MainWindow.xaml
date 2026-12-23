@@ -229,7 +229,7 @@
                                 BorderThickness="0,1,0,0"
                                 Padding="16,13">
                             <TextBlock x:Name="TxtSidebarVersion"
-                                       Text="Игра 1.0.32 · Панель 2.3"
+                                       Text="Игра 1.0.32 · Панель 2.3.1"
                                        FontSize="11.5"
                                        Foreground="{StaticResource TextMutedBrush}"
                                        HorizontalAlignment="Center"

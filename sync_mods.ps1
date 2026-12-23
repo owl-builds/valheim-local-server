@@ -1296,6 +1296,28 @@ foreach ($sub in $managedSubDirs) {
 }
 
 $bridgeDllPath = Join-Path $TargetDir 'plugins\_ValheimPanelBridge\ValheimPanelBridge.dll'
+if (-not (Test-Path -LiteralPath $bridgeDllPath)) {
+    $bridgeCandidates = @(
+        (Join-Path $scriptBase 'ValheimPanelBridge.dll'),
+        (Join-Path $scriptBase 'bridge\ValheimPanelBridge.dll'),
+        (Join-Path $scriptBase '_ValheimPanelBridge\ValheimPanelBridge.dll')
+    )
+    foreach ($cand in $bridgeCandidates) {
+        if (Test-Path -LiteralPath $cand -PathType Leaf) {
+            try {
+                $bridgeDir = Split-Path -Path $bridgeDllPath -Parent
+                if (-not (Test-Path -LiteralPath $bridgeDir)) {
+                    $null = New-Item -ItemType Directory -Path $bridgeDir -Force
+                }
+                Copy-Item -LiteralPath $cand -Destination $bridgeDllPath -Force
+                Write-Host "[OK] Автоматически установлен служебный модуль: $cand -> $bridgeDllPath" -ForegroundColor Cyan
+                break
+            } catch {
+                Write-Host "[WARN] Не удалось скопировать ValheimPanelBridge.dll из ${cand}: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
+        }
+    }
+}
 $bridgePresent = Test-Path -LiteralPath $bridgeDllPath
 
 # ==============================================================================

@@ -275,16 +275,24 @@ namespace ValheimServerPanel.Services
                 });
             }
 
-            // 6. Наличие _ValheimPanelBridge
+            // 6. Наличие _ValheimPanelBridge (при отсутствии пробуем автоустановку из корня рядом с exe)
             string bridgePath = Path.Combine(serverBepInExDir, @"plugins\_ValheimPanelBridge\ValheimPanelBridge.dll");
+            if (!File.Exists(bridgePath))
+            {
+                string inferredToolsRoot = "";
+                try { inferredToolsRoot = Path.GetDirectoryName(Path.GetFullPath(serverBepInExDir)) ?? ""; }
+                catch { /* игнорируем некорректный путь */ }
+                ServerManager.TryEnsureBridgeDeployed(inferredToolsRoot, serverBepInExDir);
+            }
+
             report.BridgeOk = File.Exists(bridgePath);
             if (!report.BridgeOk)
             {
                 report.Issues.Add(new DiagnosticIssue
                 {
                     Severity = DiagnosticSeverity.Warning,
-                    Title = "Мост телеметрии не найден",
-                    Message = "Отсутствует _ValheimPanelBridge\\ValheimPanelBridge.dll. Живая телеметрия и сохранение мира недоступны.",
+                    Title = "Служебный модуль сервера не найден",
+                    Message = "Отсутствует _ValheimPanelBridge\\ValheimPanelBridge.dll. Живые показатели и безопасное сохранение мира недоступны.",
                     TargetSection = "Console",
                     Action = DiagnosticActionKind.None,
                     ActionLabel = ""

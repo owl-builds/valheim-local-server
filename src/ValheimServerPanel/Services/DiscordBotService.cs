@@ -145,7 +145,7 @@ namespace ValheimServerPanel.Services
             {
                 Timeout = Timeout.InfiniteTimeSpan
             };
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("ValheimServerPanel/2.3.0");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("ValheimServerPanel/2.3.1");
         }
 
         public void AttachHostCallbacks(
@@ -1076,7 +1076,7 @@ namespace ValheimServerPanel.Services
                 _outboundQueue = queue;
 
                 SetState(running: true, connected: false, statusText: "Подключение к Discord...", lastError: "");
-                PanelDiagLog.Info("DiscordBot", "Запуск Discord-Пульта v2.3.0 (только интент GUILDS).");
+                PanelDiagLog.Info("DiscordBot", "Запуск Discord-Пульта v2.3.1 (только интент GUILDS).");
 
                 CancellationToken token = cts.Token;
                 _gatewayTask = Task.Run(() => RunGatewayLoopAsync(snapshot, token), token);

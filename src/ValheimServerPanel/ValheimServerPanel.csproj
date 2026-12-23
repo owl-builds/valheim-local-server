@@ -9,7 +9,7 @@
     <AssemblyName>ValheimServerPanel</AssemblyName>
     <RootNamespace>ValheimServerPanel</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>2.3.0</Version>
+    <Version>2.3.1</Version>
     <Product>Панель сервера Valheim</Product>
     <Description>Автономная локальная панель управления Valheim Dedicated Server</Description>
     <PublishSingleFile>true</PublishSingleFile>
