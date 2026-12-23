@@ -1,0 +1,41 @@
+# Конфиги и секреты (в репозитории хранится только server_config.template.json)
+server_config.json
+automation_config.json
+web_companion_config.json
+Custom world settings.json
+*.local.json
+.env
+.env.*
+
+# Данные, логи, бэкапы, рантайм и пользовательские экспорты
+logs/
+backups/
+exports/
+server_bepinex/
+.cache/
+release/
+labs/
+*.r2z
+*.log
+
+# Сборка, IDE и временные файлы
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.tmp
+*.pdb
+__pycache__/
+*.pyc
+ValheimServerPanel.exe
+
+# Внутренние рабочие и приватные заметки
+AGENTS.md
+docs/MASTER_ROADMAP.md
+docs/MORNING_BRIEFING_RU.md
+docs/ULTIMATE_MOD_CATALOG_1_0.md
+docs/VALHEIM_SERVER_MASTER_SSOT.md
+docs/CODE_INDEX.md
+MORNING_PRESENTATION.html
+TRACTOR_AUDIT_REPORT.md

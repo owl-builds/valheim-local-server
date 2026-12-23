@@ -1,0 +1,900 @@
+<UserControl x:Class="ValheimServerPanel.Views.AutomationAndDoctorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent"
+             Foreground="{StaticResource TextPrimaryBrush}"
+             FontFamily="{StaticResource UiFontFamily}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок раздела -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Автоматизация и диагностика" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Text="Плановый рестарт, экономия в простое, Discord-бот, проверка и диагностика, веб-пульт для друзей"
+                       FontSize="11.5"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,2,0,0"/>
+        </StackPanel>
+
+        <!-- Переключатель 4 вкладок -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="TabSchedule"
+                         Content="Расписание и автостоп"
+                         GroupName="AutomationSubTabs"
+                         Style="{StaticResource SegmentTabButton}"
+                         IsChecked="True"
+                         Checked="SubTab_Checked"/>
+            <RadioButton x:Name="TabNotifications"
+                         Content="Уведомления и Discord"
+                         GroupName="AutomationSubTabs"
+                         Style="{StaticResource SegmentTabButton}"
+                         Margin="6,0,0,0"
+                         Checked="SubTab_Checked"/>
+            <RadioButton x:Name="TabDoctor"
+                         Content="Проверка и диагностика"
+                         GroupName="AutomationSubTabs"
+                         Style="{StaticResource SegmentTabButton}"
+                         Margin="6,0,0,0"
+                         Checked="SubTab_Checked"/>
+            <RadioButton x:Name="TabWebCompanion"
+                         Content="Веб-пульт для друзей"
+                         GroupName="AutomationSubTabs"
+                         Style="{StaticResource SegmentTabButton}"
+                         Margin="6,0,0,0"
+                         Checked="SubTab_Checked"/>
+        </StackPanel>
+
+        <!-- Контейнер содержимого -->
+        <Grid Grid.Row="2">
+
+            <!-- ВКЛАДКА 1: РАСПИСАНИЕ И АВТОСТОП (компактно, без вертикального скролла при 1380x820) -->
+            <Grid x:Name="PanelSchedule" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer x:Name="ScrollSchedule" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,2,2">
+
+                        <!-- Живой статус планировщика -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14,9" Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="СЛЕДУЮЩИЙ ПЛАНОВЫЙ РЕСТАРТ" Style="{StaticResource SectionCaption}"/>
+                                    <TextBlock x:Name="TxtNextRestartStatus"
+                                               Text="Выключен"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource AccentGoldHoverBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                    <TextBlock Text="АВТОСТОП ПУСТОГО СЕРВЕРА" Style="{StaticResource SectionCaption}"/>
+                                    <TextBlock x:Name="TxtIdleStopStatus"
+                                               Text="Выключен"
+                                               FontSize="13"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="ПОСЛЕДНЕЕ ДЕЙСТВИЕ" Style="{StaticResource SectionCaption}"/>
+                                    <TextBlock x:Name="TxtSchedulerLastAction"
+                                               Text="Ожидание"
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Карточка 1: Плановый безопасный рестарт -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14,10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="ПЛАНОВЫЙ БЕЗОПАСНЫЙ РЕСТАРТ" Style="{StaticResource SectionCaption}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="ChkRestartEnabled"
+                                              HorizontalAlignment="Right"
+                                              Content="Включить плановый рестарт"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Режим расписания" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbRestartMode" Height="30" SelectionChanged="CmbRestartMode_SelectionChanged">
+                                            <ComboBoxItem Tag="DailyTime" Content="Ежедневно в заданное время"/>
+                                            <ComboBoxItem Tag="IntervalHours" Content="Каждые N часов работы"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="PanelDailyTime" Grid.Column="2">
+                                        <TextBlock Text="Время (ЧЧ:ММ)" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="TxtDailyTime" Height="30" Text="05:00" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="PanelIntervalHours" Grid.Column="4">
+                                        <TextBlock Text="Интервал (часов)" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="TxtIntervalHours" Height="30" Text="12" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel Margin="0,1,0,0">
+                                    <CheckBox x:Name="ChkWarnInChat"
+                                              Content="Предупреждать игроков в чате (10 мин, 5 мин, 1 мин, 10 сек)"
+                                              Margin="0,0,18,2"/>
+                                    <CheckBox x:Name="ChkBackupBeforeRestart"
+                                              Content="Делать автобэкап мира перед рестартом"
+                                              Margin="0,0,18,2"/>
+                                    <CheckBox x:Name="ChkRestartOnlyWhenEmpty"
+                                              Content="Откладывать рестарт, если кто-то онлайн"
+                                              Margin="0,0,0,2"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Карточка 2: Экономия в простое -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14,10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="АВТОМАТИЧЕСКАЯ ОСТАНОВКА ПУСТОГО СЕРВЕРА (ЭКОНОМИЯ В ПРОСТОЕ)" Style="{StaticResource SectionCaption}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="ChkIdleEnabled"
+                                              HorizontalAlignment="Right"
+                                              Content="Включить автостоп при простое"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="210"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Пустой сервер (минут)" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                                        <ComboBox x:Name="CmbIdleMinutes" Height="30">
+                                            <ComboBoxItem Tag="30" Content="30 минут"/>
+                                            <ComboBoxItem Tag="60" Content="60 минут (1 час)"/>
+                                            <ComboBoxItem Tag="90" Content="90 минут"/>
+                                            <ComboBoxItem Tag="120" Content="120 минут (2 часа)"/>
+                                            <ComboBoxItem Tag="180" Content="180 минут (3 часа)"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Льготное окно после старта (мин)" Style="{StaticResource FieldLabel}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="TxtGraceMinutes" Height="30" Text="15" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="ChkSaveBeforeIdleStop"
+                                              Grid.Column="3"
+                                              Margin="18,16,0,0"
+                                              VerticalAlignment="Center"
+                                              Content="Сохранить мир перед остановкой"/>
+                                </Grid>
+
+                                <TextBlock Text="Льготное окно защищает сервер от выключения сразу после запуска, пока вы только заходите в игру."
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Карточка 3: Периодические объявления в чат -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14,10" Margin="0,0,0,2">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="ПЕРИОДИЧЕСКИЕ ОБЪЯВЛЕНИЯ И ПОДСКАЗКИ В ЧАТ" Style="{StaticResource SectionCaption}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="ChkAnnounceEnabled"
+                                              HorizontalAlignment="Right"
+                                              Content="Включить объявления"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Интервал отправки (минут):"
+                                               Style="{StaticResource FieldLabel}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+                                    <TextBox x:Name="TxtAnnounceInterval"
+                                             Grid.Column="1"
+                                             Width="66"
+                                             Height="28"
+                                             Text="45"
+                                             FontFamily="{StaticResource MonoFontFamily}"/>
+                                    <TextBlock Grid.Column="2"
+                                               Text="По одному сообщению на строку (отправляются при онлайне > 0)"
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               VerticalAlignment="Center"
+                                               Margin="14,0,0,0"/>
+                                </Grid>
+
+                                <TextBox x:Name="TxtAnnouncementsList"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Height="66"
+                                         VerticalContentAlignment="Top"
+                                         VerticalScrollBarVisibility="Auto"
+                                         FontSize="12"/>
+                                <TextBlock Text="Рекомендуется до 80 символов на строку - так сообщение не рвётся в чате игры."
+                                           FontSize="11"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Нижняя панель сохранения расписания -->
+                <Border Grid.Row="1"
+                        Background="{StaticResource BgTitleBarBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,8,0,2"
+                        Margin="0,6,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TxtScheduleSaveInfo"
+                                   Grid.Column="0"
+                                   Text="Настройки сохраняются локально на этом ПК"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,12,0"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="BtnSaveSchedule"
+                                Grid.Column="1"
+                                Content="Сохранить настройки расписания"
+                                Style="{StaticResource GoldPrimaryButton}"
+                                Padding="16,7"
+                                Click="BtnSaveAutomation_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ВКЛАДКА 2: УВЕДОМЛЕНИЯ И DISCORD (БОТ + ВЕБХУК / TELEGRAM) -->
+            <Grid x:Name="PanelNotifications" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer x:Name="ScrollNotifications" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,4,4">
+
+                        <!-- Основная карточка: Discord-Пульт и ежедневная летопись -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="14,11" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="ПУЛЬТ DISCORD (КНОПКИ, / КОМАНДЫ И ЛЕТОПИСЬ В 05:00)"
+                                                   Style="{StaticResource SectionCaption}"
+                                                   VerticalAlignment="Center"/>
+                                        <Border x:Name="BadgeDiscordBotStatus"
+                                                Background="{StaticResource BgInputBrush}"
+                                                BorderBrush="{StaticResource BorderControlBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="5"
+                                                Padding="8,2"
+                                                Margin="10,0,0,0">
+                                            <TextBlock x:Name="TxtDiscordBotStatus"
+                                                       Text="Отключён"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkDiscordBotEnabled"
+                                              Grid.Column="1"
+                                              HorizontalAlignment="Right"
+                                              Content="Включить бота"/>
+                                </Grid>
+
+                                <!-- Поле токена бота + кнопка приглашения -->
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="Токен бота (вкладка Bot -> Reset Token, хранится зашифрованно на этом ПК)" Style="{StaticResource FieldLabel}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <PasswordBox x:Name="PwdDiscordBotToken"
+                                                     Grid.Column="0"
+                                                     Height="28"
+                                                     PasswordChanged="DiscordBotToken_Changed"/>
+                                        <TextBox x:Name="TxtDiscordBotTokenPlain"
+                                                 Grid.Column="0"
+                                                 Height="28"
+                                                 Visibility="Collapsed"
+                                                 FontFamily="{StaticResource MonoFontFamily}"
+                                                 TextChanged="DiscordBotToken_Changed"/>
+                                        <Button x:Name="BtnToggleBotToken"
+                                                Grid.Column="1"
+                                                Content="Показать"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Margin="6,0,0,0"
+                                                Padding="10,4"
+                                                Click="BtnToggleBotToken_Click"/>
+                                        <Button x:Name="BtnInviteDiscordBot"
+                                                Grid.Column="2"
+                                                Content="Пригласить бота на сервер"
+                                                Style="{StaticResource GoldOutlineButton}"
+                                                Margin="8,0,0,0"
+                                                Padding="11,4"
+                                                ToolTip="Откроет ссылку авторизации бота с правами bot + applications.commands (кнопки, / команды и летопись)"
+                                                Click="BtnInviteDiscordBot_Click"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Выбор текстового чата -->
+                                <StackPanel Margin="0,0,0,9">
+                                    <TextBlock Text="Канал Discord для карточки пульта и ежедневной летописи" Style="{StaticResource FieldLabel}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="CmbDiscordChannels"
+                                                  Grid.Column="0"
+                                                  Height="28"
+                                                  IsEditable="True"
+                                                  Style="{StaticResource EditableComboBox}"
+                                                  SelectionChanged="CmbDiscordChannels_SelectionChanged"
+                                                  ToolTip="Нажмите 'Обновить чаты', чтобы выбрать #чат мышкой, или вставьте числовой ID канала вручную"/>
+                                        <Button x:Name="BtnRefreshDiscordChannels"
+                                                Grid.Column="1"
+                                                Content="Обновить чаты"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Margin="8,0,0,0"
+                                                Padding="12,4"
+                                                Click="BtnRefreshDiscordChannels_Click"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Компактные тумблеры поведения -->
+                                <WrapPanel Margin="0,0,0,6">
+                                    <CheckBox x:Name="ChkDiscordAutoStart"
+                                              Content="Запускать вместе с сервером"
+                                              Margin="0,0,18,4"/>
+                                    <CheckBox x:Name="ChkDiscordBridgeEvents"
+                                              Content="Уведомлять в канал о старте и стопе сервера"
+                                              Margin="0,0,0,4"/>
+                                </WrapPanel>
+
+                                <!-- Настройки ежедневной летописи -->
+                                <WrapPanel Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <CheckBox x:Name="ChkDiscordDailySummary"
+                                              Content="Ежедневная летопись дня"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,14,2"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,2">
+                                        <TextBlock Text="Время (ЧЧ:ММ):"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,6,0"/>
+                                        <TextBox x:Name="TxtDiscordSummaryTime"
+                                                 Width="56"
+                                                 Height="26"
+                                                 Text="05:00"
+                                                 FontFamily="{StaticResource MonoFontFamily}"
+                                                 VerticalContentAlignment="Center"/>
+                                    </StackPanel>
+                                    <CheckBox x:Name="ChkDiscordSkipEmpty"
+                                              Content="Пропускать, если никто не играл"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,0,2"/>
+                                </WrapPanel>
+
+                                <!-- Кнопки действий (все 4 в одну строку) -->
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="BtnVerifyDiscordBot"
+                                            Content="Проверить подключение"
+                                            Style="{StaticResource SecondaryButton}"
+                                            FontSize="12"
+                                            Padding="10,5"
+                                            Margin="0,0,6,0"
+                                            Click="BtnVerifyDiscordBot_Click"/>
+                                    <Button x:Name="BtnPublishDiscordPanel"
+                                            Content="Опубликовать пульт с кнопками"
+                                            Style="{StaticResource GoldOutlineButton}"
+                                            FontSize="12"
+                                            Padding="10,5"
+                                            Margin="0,0,6,0"
+                                            Click="BtnPublishDiscordPanel_Click"/>
+                                    <Button x:Name="BtnSendChronicleNow"
+                                            Content="Прислать летопись сейчас"
+                                            Style="{StaticResource SecondaryButton}"
+                                            FontSize="12"
+                                            Padding="10,5"
+                                            Margin="0,0,6,0"
+                                            Click="BtnSendChronicleNow_Click"/>
+                                    <Button x:Name="BtnTestDiscordBot"
+                                            Visibility="Collapsed"
+                                            Content="Тест"
+                                            Click="BtnTestDiscordBot_Click"/>
+                                    <Button x:Name="BtnToggleDiscordBot"
+                                            Content="Запустить бота"
+                                            Style="{StaticResource GoldPrimaryButton}"
+                                            FontSize="12"
+                                            Padding="12,5"
+                                            Click="BtnToggleDiscordBot_Click"/>
+                                </StackPanel>
+
+                                <!-- Баннер статуса/предупреждений бота -->
+                                <Border x:Name="BannerBotStatus"
+                                        Visibility="Collapsed"
+                                        CornerRadius="7"
+                                        BorderThickness="1"
+                                        Padding="11,7"
+                                        Margin="0,8,0,0">
+                                    <TextBlock x:Name="TxtBotStatusBanner" FontSize="12" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Пошаговая инструкция подключения пульта (5 шагов) -->
+                        <Expander Header="Как подключить бота и закрыть чат от лишнего текста (5 простых шагов)"
+                                  IsExpanded="False"
+                                  Margin="0,0,0,8">
+                            <StackPanel Margin="4,6,4,2">
+                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="1. Создайте приложение на discord.com/developers/applications (New Application), откройте слева вкладку Bot -> Reset Token и вставьте токен в поле выше (включать дополнительные тумблеры на сайте Discord больше не нужно)."/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="2. Нажмите &quot;Пригласить бота на сервер&quot; в панели, выберите свой сервер Discord и подтвердите права."/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="3. Нажмите &quot;Обновить чаты&quot;, выберите нужный #чат, затем нажмите &quot;Проверить подключение&quot; и &quot;Опубликовать пульт с кнопками&quot;."/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource WarnAmberTextBrush}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                           Text="4. Чтобы в канале не было лишнего текста: откройте настройки канала в Discord -> Права доступа -> роль @everyone -> &quot;Отправлять сообщения&quot; [X] (запретить), &quot;Использовать команды приложений&quot; [V] (разрешить)."/>
+                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
+                                           Text="5. Нажмите &quot;Запустить бота&quot; и сохраните настройки: кнопки и / команды отвечают лично каждому игроку, а ежедневная летопись приходит в заданное время."/>
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- Вторичный свёрнутый режим: Вебхук / Telegram -->
+                        <Expander Header="Простой режим: только уведомления без бота (Вебхук / Telegram)"
+                                  IsExpanded="False"
+                                  Margin="0,0,0,8">
+                            <StackPanel Margin="4,6,4,2">
+                                <Grid Margin="0,0,0,10">
+                                    <CheckBox x:Name="ChkNotifyEnabled"
+                                              Content="Включить отправку простых уведомлений"/>
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <RadioButton x:Name="RadChannelDiscord"
+                                                 Content="Вебхук Discord"
+                                                 GroupName="NotifyChannel"
+                                                 Style="{StaticResource SegmentTabButton}"
+                                                 IsChecked="True"
+                                                 Checked="NotifyChannel_Changed"/>
+                                    <RadioButton x:Name="RadChannelTelegram"
+                                                 Content="Бот Telegram"
+                                                 GroupName="NotifyChannel"
+                                                 Style="{StaticResource SegmentTabButton}"
+                                                 Margin="8,0,0,0"
+                                                 Checked="NotifyChannel_Changed"/>
+                                </StackPanel>
+
+                                <!-- Поля вебхука Discord -->
+                                <StackPanel x:Name="PanelDiscordFields" Visibility="Visible">
+                                    <TextBlock Text="Адрес вебхука Discord (хранится в зашифрованном виде на этом ПК)" Style="{StaticResource FieldLabel}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <PasswordBox x:Name="PwdDiscordWebhook" Grid.Column="0" Height="30"/>
+                                        <TextBox x:Name="TxtDiscordWebhookPlain" Grid.Column="0" Height="30" Visibility="Collapsed" FontFamily="{StaticResource MonoFontFamily}"/>
+                                        <Button x:Name="BtnToggleDiscordSecret"
+                                                Grid.Column="1"
+                                                Content="Показать"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Margin="8,0,0,0"
+                                                Padding="12,5"
+                                                Click="BtnToggleDiscordSecret_Click"/>
+                                    </Grid>
+                                    <TextBlock Text="Как получить: Настройки канала -> Интеграции -> Вебхуки -> Скопировать URL."
+                                               FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
+
+                                <!-- Поля Telegram -->
+                                <StackPanel x:Name="PanelTelegramFields" Visibility="Collapsed">
+                                    <TextBlock Text="Токен бота Telegram (хранится в зашифрованном виде на этом ПК)" Style="{StaticResource FieldLabel}"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <PasswordBox x:Name="PwdTelegramToken" Grid.Column="0" Height="30"/>
+                                        <TextBox x:Name="TxtTelegramTokenPlain" Grid.Column="0" Height="30" Visibility="Collapsed" FontFamily="{StaticResource MonoFontFamily}"/>
+                                        <Button x:Name="BtnToggleTelegramSecret"
+                                                Grid.Column="1"
+                                                Content="Показать"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Margin="8,0,0,0"
+                                                Padding="12,5"
+                                                Click="BtnToggleTelegramSecret_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Text="ID чата или группы Telegram" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="TxtTelegramChatId" Width="280" Height="30" HorizontalAlignment="Left" FontFamily="{StaticResource MonoFontFamily}"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,10">
+                                    <TextBlock Text="Пауза между повторами (мин):"
+                                               Style="{StaticResource FieldLabel}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+                                    <TextBox x:Name="TxtCooldownMin" Width="64" Height="28" Text="1" FontFamily="{StaticResource MonoFontFamily}"/>
+                                </StackPanel>
+
+                                <TextBlock Text="СОБЫТИЯ ДЛЯ ПРОСТЫХ УВЕДОМЛЕНИЙ" Style="{StaticResource SectionCaption}" Margin="0,2,0,8"/>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <CheckBox x:Name="ChkEvStarted" Content="Сервер запущен и готов к входу (с адресом)" Margin="0,0,0,7"/>
+                                        <CheckBox x:Name="ChkEvStopped" Content="Сервер штатно остановлен" Margin="0,0,0,7"/>
+                                        <CheckBox x:Name="ChkEvCrashed" Content="Аварийный перезапуск сервера" Margin="0,0,0,2"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <CheckBox x:Name="ChkEvPlayers" Content="Игрок подключился / вышел" Margin="0,0,0,7"/>
+                                        <CheckBox x:Name="ChkEvBackup" Content="Создана резервная копия мира" Margin="0,0,0,7"/>
+                                        <CheckBox x:Name="ChkEvHealth" Content="Высокая нагрузка ОЗУ или низкий тикрейт" Margin="0,0,0,2"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button x:Name="BtnTestNotification"
+                                        Content="Отправить тест вебхука"
+                                        Style="{StaticResource GoldOutlineButton}"
+                                        HorizontalAlignment="Left"
+                                        Padding="14,6"
+                                        Click="BtnTestNotification_Click"/>
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- Баннер результата уведомлений/сохранения -->
+                        <Border x:Name="BannerNotifyResult"
+                                Visibility="Collapsed"
+                                CornerRadius="8"
+                                BorderThickness="1"
+                                Padding="14,9"
+                                Margin="0,0,0,6">
+                            <TextBlock x:Name="TxtNotifyResult" FontSize="12.5" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Нижняя панель действий -->
+                <Border Grid.Row="1"
+                        Background="{StaticResource BgTitleBarBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,8,0,2"
+                        Margin="0,6,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="Токены и адреса хранятся в зашифрованном виде на этом ПК"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,12,0"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="BtnSaveNotifications"
+                                Grid.Column="1"
+                                Content="Сохранить настройки Discord и уведомлений"
+                                Style="{StaticResource GoldPrimaryButton}"
+                                Padding="16,7"
+                                Click="BtnSaveAutomation_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ВКЛАДКА 3: ПРОВЕРКА И ДИАГНОСТИКА -->
+            <Grid x:Name="PanelDoctor" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Сводная панель -->
+                <Border Grid.Row="0" Style="{StaticResource SurfaceCard}" Padding="14,10" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="TxtDoctorSummary"
+                                       Text="Нажмите &quot;Проверить сейчас&quot; для запуска проверок системы и мира"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,14,0"/>
+                            <TextBlock x:Name="TxtDoctorTimestamp"
+                                       Text=""
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       VerticalAlignment="Center"/>
+                        </WrapPanel>
+
+                        <Button x:Name="BtnRunDoctor"
+                                Grid.Column="1"
+                                Content="Проверить сейчас"
+                                Style="{StaticResource GoldPrimaryButton}"
+                                Padding="14,7"
+                                Click="BtnRunDoctor_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Собственный видимый баннер обратной связи для всех кнопок диагностики -->
+                <Border x:Name="BannerDoctorResult"
+                        Grid.Row="1"
+                        Visibility="Collapsed"
+                        CornerRadius="8"
+                        BorderThickness="1"
+                        Padding="12,8"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TxtDoctorResult"
+                                   Grid.Column="0"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center"/>
+                        <Button Grid.Column="1"
+                                Content="Закрыть"
+                                Style="{StaticResource TableActionButton}"
+                                Padding="8,2"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center"
+                                Click="BtnCloseDoctorBanner_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Список проверок -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="PanelDoctorCards" Margin="0,0,4,8"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ВКЛАДКА 4: ВЕБ-ПУЛЬТ ДЛЯ ДРУЗЕЙ -->
+            <Grid x:Name="PanelWebCompanion" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,4,6">
+
+                        <!-- Карточка 1: Статус и запуск -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="16,13" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="ВЕБ-ПУЛЬТ ДЛЯ ДРУЗЕЙ (ПРОСМОТР + ВХОД АДМИНА)"
+                                                   Style="{StaticResource SectionCaption}"
+                                                   VerticalAlignment="Center"/>
+                                        <Border x:Name="BadgeWebStatus"
+                                                Background="{StaticResource BgInputBrush}"
+                                                BorderBrush="{StaticResource BorderControlBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="5"
+                                                Padding="8,2"
+                                                Margin="10,0,0,0">
+                                            <TextBlock x:Name="TxtWebStatus"
+                                                       Text="Остановлен"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtWebStatusHint"
+                                               Text="Лёгкий встроенный веб-сервер: друзья видят онлайн, тикрейт, день мира и список модов с телефона или браузера."
+                                               FontSize="12"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,14,0"/>
+                                    <TextBlock x:Name="TxtWebAssetsWarning"
+                                               Text="Не найдены файлы интерфейса веб-пульта."
+                                               FontSize="11.5"
+                                               Foreground="{StaticResource DangerRedTextBrush}"
+                                               TextWrapping="Wrap"
+                                               Visibility="Collapsed"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <Button x:Name="BtnToggleWebCompanion"
+                                        Grid.Column="1"
+                                        Content="Запустить веб-пульт"
+                                        Style="{StaticResource GoldPrimaryButton}"
+                                        Padding="16,9"
+                                        VerticalAlignment="Center"
+                                        Click="BtnToggleWebCompanion_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Карточка 2: Готовая ссылка для друзей -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="16,13" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="ГОТОВАЯ ССЫЛКА ДЛЯ ДРУЗЕЙ (ZEROTIER / LAN)" Style="{StaticResource SectionCaption}" Margin="0,0,0,8"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtWebFriendUrl"
+                                             Grid.Column="0"
+                                             IsReadOnly="True"
+                                             Text="http://127.0.0.1:8088"
+                                             FontFamily="{StaticResource MonoFontFamily}"
+                                             FontSize="12.5"
+                                             Foreground="{StaticResource AccentGoldHoverBrush}"/>
+                                    <Button x:Name="BtnCopyWebUrl"
+                                            Grid.Column="1"
+                                            Content="Копировать"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Margin="8,0,0,0"
+                                            Padding="13,7"
+                                            Click="BtnCopyWebUrl_Click"/>
+                                    <Button x:Name="BtnOpenWebUrl"
+                                            Grid.Column="2"
+                                            Content="Открыть в браузере"
+                                            Style="{StaticResource GoldOutlineButton}"
+                                            Margin="8,0,0,0"
+                                            Padding="13,7"
+                                            Click="BtnOpenWebUrl_Click"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtWebAltUrls"
+                                           Text="Локально: http://127.0.0.1:8088"
+                                           FontSize="11.5"
+                                           FontFamily="{StaticResource MonoFontFamily}"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Карточка 3: Параметры и PIN администратора -->
+                        <Border Style="{StaticResource SurfaceCard}" Padding="16,13" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="ПАРАМЕТРЫ ЗАПУСКА И PIN-КОД АДМИНИСТРАТОРА" Style="{StaticResource SectionCaption}" Margin="0,0,0,10"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="130"/>
+                                        <ColumnDefinition Width="18"/>
+                                        <ColumnDefinition Width="260"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Порт" Style="{StaticResource FieldLabel}"/>
+                                        <TextBox x:Name="TxtWebPort" Text="8088" FontFamily="{StaticResource MonoFontFamily}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Новый PIN-код админа" Style="{StaticResource FieldLabel}"/>
+                                        <PasswordBox x:Name="PwdWebAdminPin"/>
+                                    </StackPanel>
+
+                                    <CheckBox x:Name="ChkWebAutoStart"
+                                              Grid.Column="3"
+                                              Margin="20,18,0,0"
+                                              VerticalAlignment="Center"
+                                              Content="Запускать автоматически вместе с сервером"/>
+                                </Grid>
+
+                                <TextBlock Text="Оставьте поле пустым, чтобы сохранить текущий PIN. При первом запуске код создаётся автоматически и хранится в зашифрованном виде на этом ПК."
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextMutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Баннер сгенерированного PIN или результата -->
+                        <Border x:Name="BannerWebResult"
+                                Visibility="Collapsed"
+                                CornerRadius="8"
+                                BorderThickness="1"
+                                Padding="14,10"
+                                Margin="0,0,0,6">
+                            <TextBlock x:Name="TxtWebResult" FontSize="12.5" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Нижняя полоса сохранения настроек веб-пульта -->
+                <Border Grid.Row="1"
+                        Background="{StaticResource BgTitleBarBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,8,0,2"
+                        Margin="0,6,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TxtWebSaveInfo"
+                                   Grid.Column="0"
+                                   Text="Настройки веб-пульта сохраняются локально на этом ПК"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,12,0"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="BtnSaveWebSettings"
+                                Grid.Column="1"
+                                Content="Сохранить настройки веб-пульта"
+                                Style="{StaticResource GoldPrimaryButton}"
+                                Padding="16,7"
+                                Click="BtnSaveWebSettings_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

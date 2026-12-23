@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сборка Vanilla+ (78 пакетов) - Valheim Local Server</title>
+  <meta name="description" content="Интерактивный список 78 пакетов сборки Valheim Vanilla+ (73 игровых и фикс-мода + 5 библиотек) с поиском, фильтрами по 7 разделам и инструкцией входа для друзей.">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="Valheim Local Server - на главную">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 2.5L5.5 7.5V16.8C5.5 24.4 10.8 30.7 18 33.5C25.2 30.7 30.5 24.4 30.5 16.8V7.5L18 2.5Z" fill="#12161D" stroke="#C99A49" stroke-width="1.8"/>
+          <path d="M18 7.5V27.5M18 11.5L12.5 17M18 11.5L23.5 17M14.2 22.8L18 19L21.8 22.8" stroke="#D8AD5E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span>Valheim Local Server</span>
+          <span class="brand-sub">Пример сборки Vanilla+ · 78 пакетов</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">Меню</button>
+
+      <nav class="site-nav" id="siteNav" aria-label="Навигация страницы сборки">
+        <a class="nav-link" href="../">&lt;- На главную</a>
+        <a class="nav-link active" href="./">Сборка (78 пакетов)</a>
+        <a class="nav-link" href="../hotkeys/">Интерактивная карта клавиш -&gt;</a>
+        <a class="nav-link nav-ext" href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-compact">
+      <div class="container hero-inner">
+        <span class="badge"><span class="badge-dot"></span>Vanilla+ · 73 мода + 5 библиотек = 78 пакетов</span>
+        <h1>Пример сборки и памятка входа</h1>
+        <p class="hero-lead">Душевный Valheim 1.0 для компании друзей без читов и поломки баланса: всё та же игра, только красивее, удобнее, быстрее и без конфликтов клавиш. Эта страница обезличена и подходит как готовый шаблон для вашего сервера.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 28px; padding-bottom: 32px;">
+      <div class="container">
+        <div class="connect-panel">
+          <div class="connect-head">
+            <h2>Данные подключения</h2>
+            <span class="connect-note">Шаблон без личных адресов и кодов</span>
+          </div>
+          <div class="connect-grid">
+            <div class="connect-item">
+              <div class="connect-label">Код сети ZeroTier</div>
+              <div class="connect-value">уточните у хоста</div>
+            </div>
+            <div class="connect-item">
+              <div class="connect-label">Код профиля Gale</div>
+              <div class="connect-value">в закрепе чата</div>
+            </div>
+            <div class="connect-item">
+              <div class="connect-label">IP:2456 и пароль</div>
+              <div class="connect-value">у хоста</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 32px; margin-bottom: 16px;">
+          <div>
+            <h2 class="section-title">Подключение за 3 шага</h2>
+            <p class="section-desc">Никакой ручной возни с файлами: всё ставится чисто и безопасно через менеджер модов.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid steps-grid-3">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>ZeroTier One -&gt; Join Network</h3>
+            <p>Запустите ZeroTier One, нажмите <span class="inline-code">Join Network</span> и введите код сети, который выдал хост сервера.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Gale Mod Manager -&gt; Импорт профиля</h3>
+            <p>Откройте Gale, выберите импорт профиля и вставьте код из закрепа чата. Все 78 пакетов подтянутся сами с нужными версиями.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Launch modded -&gt; вход в мир</h3>
+            <p>Нажмите <span class="inline-code">Launch modded</span> в Gale, в меню игры подключитесь по <span class="inline-code">IP:2456</span> и введите пароль мира от хоста.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Полный состав сборки (78 пакетов)</h2>
+            <p class="section-desc">73 игровых и технических мода в 7 разделах плюс 5 служебных библиотек. Все пакеты сверены с отчётом синхронизации без дублей и пропусков.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-row">
+            <div class="search-box">
+              <input class="search-input" id="searchInput" type="search" placeholder="Поиск по названию, автору или описанию мода..." autocomplete="off">
+            </div>
+            <select class="side-select" id="sideFilter" aria-label="Фильтр по стороне установки">
+              <option value="ALL">Все стороны</option>
+              <option value="ServerAndClient">Сервер и клиент</option>
+              <option value="ClientOnly">Только клиент</option>
+              <option value="Library">Библиотеки</option>
+            </select>
+            <div class="count-pill" id="countPill">Показано: <strong>78</strong> из 78</div>
+          </div>
+
+          <div class="filter-pills" id="categoryPills" role="tablist" aria-label="Фильтр по разделам"></div>
+        </div>
+
+        <div id="modsContainer"></div>
+
+        <div class="hotkey-banner">
+          <div>
+            <h3>Боитесь запутаться в кнопках 78 пакетов?</h3>
+            <p>Мы заранее развели все конфликты клавиш. Откройте интерактивную карту клавиатуры с готовой раскладкой и шпаргалкой для Telegram.</p>
+          </div>
+          <a class="btn btn-primary btn-sm" href="../hotkeys/">Интерактивная карта клавиш -&gt;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright (c) 2026 Artem Efimenko (owl-builds) · PolyForm Noncommercial License 1.0.0</div>
+      <div class="footer-links">
+        <a href="../">На главную</a>
+        <a href="../hotkeys/">Карта клавиш</a>
+        <a href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/owl-builds/valheim-local-server/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var navToggle = document.getElementById('navToggle');
+      var siteNav = document.getElementById('siteNav');
+      if (navToggle && siteNav) {
+        navToggle.addEventListener('click', function () {
+          var open = siteNav.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      var CATEGORIES = [
+        { id: 'travel', title: '1. Путешествия, транспорт и времена года', short: 'Путешествия и сезоны' },
+        { id: 'gear', title: '2. Снаряжение, инвентарь и сон', short: 'Снаряжение и сон' },
+        { id: 'storage', title: '3. Склад, крафт и рецепты', short: 'Склад и крафт' },
+        { id: 'build', title: '4. Стройка, ландшафт и ферма', short: 'Стройка и ферма' },
+        { id: 'combat', title: '5. Боёвка и исследование', short: 'Боёвка и исследование' },
+        { id: 'ui', title: '6. Карта, интерфейс и комфорт', short: 'Карта и интерфейс' },
+        { id: 'tech', title: '7. Технические фиксы сети, движка, звука и плавности работы', short: 'Технические фиксы' },
+        { id: 'lib', title: 'Служебные библиотеки', short: 'Библиотеки' }
+      ];
+
+      var MODS = [
+        // 1. Путешествия, транспорт и времена года (11)
+        { id: 'shudnal-Seasons', name: 'Seasons', author: 'shudnal', version: '1.11.0', side: 'ServerAndClient', cat: 'travel', desc: 'Полноценная смена весны, лета, осени и зимы с замерзающей водой, снегопадом, изменением листвы и сезонным настроением биомов.' },
+        { id: 'OdinPlus-OdinHorse', name: 'OdinHorse', author: 'OdinPlus', version: '1.9.5', side: 'ServerAndClient', cat: 'travel', desc: 'Добавляет верховых лошадей с приручением, седлом, броней и седельными сумками для дальних поездок и перевозки лута.' },
+        { id: 'rgeraskin-WinterSled', name: 'WinterSled', author: 'rgeraskin', version: '0.2.5', side: 'ServerAndClient', cat: 'travel', desc: 'Деревянные сани для удобного скольжения по снегу и замёрзшей воде в зимний сезон и горных биомах.' },
+        { id: 'shudnal-LongshipUpgrades', name: 'LongshipUpgrades', author: 'shudnal', version: '1.0.24', side: 'ServerAndClient', cat: 'travel', desc: 'Практичные улучшения для драккара: усиление корпуса, дополнительный фонарь, скорость и удобство длительных морских походов.' },
+        { id: 'KalellModding-BoatAnchor', name: 'BoatAnchor', author: 'KalellModding', version: '1.3.3', side: 'ServerAndClient', cat: 'travel', desc: 'Позволяет бросить или поднять якорь сочетанием Shift+E у руля, чтобы корабль не сносило волнами и ветром при стоянке.' },
+        { id: 'Nextek-SpeedyPaths', name: 'SpeedyPaths', author: 'Nextek', version: '1.0.9', side: 'ServerAndClient', cat: 'travel', desc: 'Умеренно ускоряет бег и снижает расход выносливости на протоптанных дорогах и каменных мостовых, мотивируя строить тракты.' },
+        { id: 'Vapok-XPortalNetworks', name: 'XPortalNetworks', author: 'Vapok', version: '2.0.18', side: 'ServerAndClient', cat: 'travel', desc: 'Удобная сеть порталов с выбором точки назначения из списка по названию вместо строительства отдельных парных рамок.' },
+        { id: 'Ivvty-PortalPreview', name: 'PortalPreview', author: 'Ivvty', version: '1.5.12', side: 'ClientOnly', cat: 'travel', desc: 'Показывает наглядное превью места назначения при взгляде на портал и помогает быстро ориентироваться в базе.' },
+        { id: 'OdinPlus-TeleportCreatures', name: 'TeleportCreatures', author: 'OdinPlus', version: '0.4.0', side: 'ServerAndClient', cat: 'travel', desc: 'Разрешает проводить приручённых питомцев и лошадей через порталы, чтобы команда могла перевозить животных на новые базы.' },
+        { id: 'Neobotics-QuietPortals', name: 'QuietPortals', author: 'Neobotics', version: '1.0.0', side: 'ClientOnly', cat: 'travel', desc: 'Снижает громкость постоянного гула порталов рядом с домом, сохраняя уютную атмосферу в залах телепортации.' },
+        { id: 'Goldenrevolver-Instantly_Destroy_Boats_And_Carts', name: 'Instantly Destroy Boats And Carts', author: 'Goldenrevolver', version: '1.0.5', side: 'ClientOnly', cat: 'travel', desc: 'Безопасная и быстрая разборка лодок и тележек молотом с возвратом ресурсов вместо долгого разбивания оружием.' },
+
+        // 2. Снаряжение, инвентарь и сон (10)
+        { id: 'Vapok-AdventureBackpacks', name: 'AdventureBackpacks', author: 'Vapok', version: '2.4.12', side: 'ServerAndClient', cat: 'gear', desc: 'Удобные рюкзаки с дополнительными слотами, ростом вместимости по биомам и встроенным переключаемым светлячком.' },
+        { id: 'shudnal-HipLantern', name: 'HipLantern', author: 'shudnal', version: '1.1.14', side: 'ServerAndClient', cat: 'gear', desc: 'Набедренный фонарь, который освобождает обе руки в темноте, пещерах и в непогоду, с режимом дополнительного тепла.' },
+        { id: 'blacks7ar-WieldEquipmentWhileSwimming', name: 'WieldEquipmentWhileSwimming', author: 'blacks7ar', version: '1.1.4', side: 'ServerAndClient', cat: 'gear', desc: 'Не убирает экипировку при коротком заходе в воду и позволяет держать инструменты или факел во время плавания.' },
+        { id: 'shudnal-JustSleep', name: 'JustSleep', author: 'shudnal', version: '1.0.10', side: 'ClientOnly', cat: 'gear', desc: 'Разделяет действия с кроватью: можно занять точку возрождения или лечь спать без случайного переключения спавна.' },
+        { id: 'Azumatt-SleepSkip', name: 'SleepSkip', author: 'Azumatt', version: '1.3.2', side: 'ServerAndClient', cat: 'gear', desc: 'Удобное голосование за пропуск ночи на сервере, чтобы не ждать в кровати каждого игрока в дальнем походе.' },
+        { id: 'Neobotics-RequipMe', name: 'RequipMe', author: 'Neobotics', version: '1.0.1', side: 'ClientOnly', cat: 'gear', desc: 'При подборе своего надгробия автоматически надевает всю снятую броню, щит, оружие и аксессуары обратно на прежние места.' },
+        { id: 'Azumatt-TrueInstantLootDrop', name: 'TrueInstantLootDrop', author: 'Azumatt', version: '1.0.5', side: 'ClientOnly', cat: 'gear', desc: 'Мгновенное появление добычи после победы над врагом без лишней задержки на рассеивание облака дыма.' },
+        { id: 'Ab5oluteZer0-FloatingItems', name: 'FloatingItems', author: 'Ab5oluteZer0', version: '1.0.1', side: 'ClientOnly', cat: 'gear', desc: 'Не даёт редким ресурсам, руде и трофеям бесследно тонуть в глубокой воде: предметы остаются на поверхности.' },
+        { id: 'Azumatt-Unshamed', name: 'Unshamed', author: 'Azumatt', version: '1.0.9', side: 'ClientOnly', cat: 'gear', desc: 'Убирает неловкую паузу после возрождения и мелкие визуальные шероховатости базового поведения персонажа.' },
+        { id: 'rgeraskin-SeatedCapeFix', name: 'SeatedCapeFix', author: 'rgeraskin', version: '0.1.1', side: 'ClientOnly', cat: 'gear', desc: 'Исправляет прохождение плаща сквозь сиденье, когда персонаж сидит на лавке, у костра, за рулём корабля, в телеге или санях.' },
+
+        // 3. Склад, крафт и рецепты (11)
+        { id: 'MSchmoecker-MultiUserChest', name: 'MultiUserChest', author: 'MSchmoecker', version: '0.6.2', side: 'ServerAndClient', cat: 'storage', desc: 'Позволяет нескольким игрокам одновременно открывать один и тот же сундук без блокировок и ожидания очереди.' },
+        { id: 'Goldenrevolver-Quick_Stack_Store_Sort_Trash_Restock', name: 'Quick Stack Store Sort Trash Restock', author: 'Goldenrevolver', version: '1.4.16', side: 'ServerAndClient', cat: 'storage', desc: 'Быстрая раскладка вещей по ближайшим сундукам, сортировка, пополнение расходников, избранные слоты и безопасная корзина.' },
+        { id: 'Azumatt-AAA_Crafting', name: 'AAA Crafting', author: 'Azumatt', version: '2.1.12', side: 'ServerAndClient', cat: 'storage', desc: 'Удобное окно крафта с очередью, поиском рецептов, избранным и выбором количества предметов без десятков повторных кликов.' },
+        { id: 'MSchmoecker-DynamicStoragePiles', name: 'DynamicStoragePiles', author: 'MSchmoecker', version: '0.8.1', side: 'ServerAndClient', cat: 'storage', desc: 'Строительные штабели дерева, камня и руды работают как реальные контейнеры и визуально растут или уменьшаются от наполнения.' },
+        { id: 'OdinPlus-OdinsFoodBarrels', name: 'OdinsFoodBarrels', author: 'OdinPlus', version: '1.4.2', side: 'ServerAndClient', cat: 'storage', desc: 'Тематические бочки и корзины для хранения еды и урожая, которые украшают кухню и наводят порядок на складе.' },
+        { id: 'Azumatt-Recycle_N_Reclaim', name: 'Recycle N Reclaim', author: 'Azumatt', version: '1.4.5', side: 'ServerAndClient', cat: 'storage', desc: 'Добавляет вкладку Reclaim на верстаке и кузне для честной разборки старой экипировки с частичным возвратом материалов.' },
+        { id: 'ComfyMods-ComfyAutoRepair', name: 'ComfyAutoRepair', author: 'ComfyMods', version: '1.1.0', side: 'ClientOnly', cat: 'storage', desc: 'Автоматически чинит все подходящие инструменты, броню и оружие в инвентаре при открытии соответствующей станции.' },
+        { id: 'ZenDragon-ZenUseItem', name: 'ZenUseItem', author: 'ZenDragon', version: '1.2.0', side: 'ClientOnly', cat: 'storage', desc: 'Позволяет использовать зелья, еду и расходники напрямую из инвентаря, не перенося их заранее на панель быстрого доступа 1-8.' },
+        { id: 'turbero-BetterSplitDialog', name: 'BetterSplitDialog', author: 'turbero', version: '1.2.0', side: 'ClientOnly', cat: 'storage', desc: 'Удобное окно разделения стопки предметов с точным вводом числа, быстрыми кнопками половины и комфортным управлением.' },
+        { id: 'KadrioS-RecipePinner', name: 'RecipePinner', author: 'KadrioS', version: '1.7.0', side: 'ClientOnly', cat: 'storage', desc: 'Позволяет закрепить нужные рецепты и общий список сбора ресурсов прямо на экране, чтобы не бегать к верстаку каждые две минуты.' },
+        { id: 'MSchmoecker-VNEI', name: 'VNEI', author: 'MSchmoecker', version: '0.17.6', side: 'ClientOnly', cat: 'storage', desc: 'Внутриигровая энциклопедия предметов и рецептов (аналог NEI): мгновенный поиск крафта, станций улучшения и использования ресурсов.' },
+
+        // 4. Стройка, ландшафт и ферма (16)
+        { id: 'Azumatt-Build_Camera_Custom_Hammers_Edition', name: 'Build Camera Custom Hammers Edition', author: 'Azumatt', version: '1.3.4', side: 'ClientOnly', cat: 'build', desc: 'Свободная камера стройки по клавише B: удобно ставить высокие крыши, мосты и опоры без падений со строительных лесов.' },
+        { id: 'ComfyMods-Gizmo', name: 'Gizmo', author: 'ComfyMods', version: '1.16.0', side: 'ClientOnly', cat: 'build', desc: 'Точное вращение строительных деталей по всем трём осям X/Y/Z с настраиваемым шагом угла и копированием поворота.' },
+        { id: 'Searica-Extra_Snap_Points_Made_Easy', name: 'Extra Snap Points Made Easy', author: 'Searica', version: '2.3.0', side: 'ClientOnly', cat: 'build', desc: 'Добавляет дополнительные точки привязки и точные режимы стыковки для аккуратного возведения стен, полов и сложных крыш.' },
+        { id: 'MSchmoecker-FenceSnap', name: 'FenceSnap', author: 'MSchmoecker', version: '0.3.0', side: 'ClientOnly', cat: 'build', desc: 'Аккуратно привязывает секции заборов, частокола и оград друг к другу без щелей и перекосов на рельефе.' },
+        { id: 'ComfyMods-SearsCatalog', name: 'SearsCatalog', author: 'ComfyMods', version: '1.13.0', side: 'ClientOnly', cat: 'build', desc: 'Делает окно выбора строительных деталей крупнее, удобнее и настраиваемым по количеству столбцов и строк.' },
+        { id: 'BentoG-MissingPieces', name: 'MissingPieces', author: 'BentoG', version: '2.3.2', side: 'ServerAndClient', cat: 'build', desc: 'Набор недостающих ванильных элементов архитектуры (углы, арки, половинки стен и перекрытий), гармонирующий с оригинальным стилем.' },
+        { id: 'ComfyMods-ComfySigns', name: 'ComfySigns', author: 'ComfyMods', version: '1.13.0', side: 'ClientOnly', cat: 'build', desc: 'Чёткие и хорошо читаемые деревянные таблички с поддержкой аккуратного шрифта и безопасным отображением текста.' },
+        { id: 'JereKuusela-Item_Stand_All_Items', name: 'Item Stand All Items', author: 'JereKuusela', version: '1.26.0', side: 'ClientOnly', cat: 'build', desc: 'Разрешает вешать на стойки практически любые предметы игры для оформления музея трофеев, оружейной и таверны.' },
+        { id: 'ZenDragon-ZenRedecorate', name: 'ZenRedecorate', author: 'ZenDragon', version: '1.5.0', side: 'ClientOnly', cat: 'build', desc: 'Позволяет аккуратно передвигать и переставлять мебель, сундуки и декор сочетанием Ctrl+ЛКМ без их полного сноса.' },
+        { id: 'Searica-AdvancedTerrainModifiers', name: 'AdvancedTerrainModifiers', author: 'Searica', version: '1.6.2', side: 'ServerAndClient', cat: 'build', desc: 'Расширенные инструменты выравнивания и окраски земли с выбором формы и размера кисти для ровных площадок под постройки.' },
+        { id: 'Advize-PlantEverything', name: 'PlantEverything', author: 'Advize', version: '1.21.4', side: 'ServerAndClient', cat: 'build', desc: 'Даёт высаживать кусты ягод, грибы, чертополох, цветы и декоративные деревья прямо у своей базы.' },
+        { id: 'VentureValheim-Venture_Farm_Grid', name: 'Venture Farm Grid', author: 'VentureValheim', version: '1.0.0', side: 'ClientOnly', cat: 'build', desc: 'Показывает ровную сетку при посадке культур с идеальным шагом, чтобы растения не мешали друг другу расти.' },
+        { id: 'Advize-StumpsRegrow', name: 'StumpsRegrow', author: 'Advize', version: '1.1.0', side: 'ServerAndClient', cat: 'build', desc: 'Оставленные пни через несколько игровых дней постепенно отрастают обратно в деревья, сохраняя леса вокруг базы живыми.' },
+        { id: 'JoelOliMclean-NoRainDamage', name: 'NoRainDamage', author: 'JoelOliMclean', version: '1.3.2', side: 'ClientOnly', cat: 'build', desc: 'Отключает некрасивое гниение и повреждение открытых деревянных построек от дождя, сохраняя опрятный вид пирсов и мостов.' },
+        { id: 'JereKuusela-Smoke_Collision', name: 'Smoke Collision', author: 'JereKuusela', version: '1.10.0', side: 'ServerAndClient', cat: 'build', desc: 'Пропускает дым сквозь железные решётки и ажурные перекрытия, чтобы красивые камины и вытяжки работали без удушья.' },
+        { id: 'TastyChickenLegs-TimedTorchesStayLit', name: 'TimedTorchesStayLit', author: 'TastyChickenLegs', version: '1.4.2', side: 'ServerAndClient', cat: 'build', desc: 'Факелы и жаровни сами зажигаются на закате и горят в дождь без постоянного подбрасывания смолы; доступен режим Вкл/Выкл/Таймер.' },
+
+        // 5. Боёвка и исследование (7)
+        { id: 'ishid4-BetterArchery', name: 'BetterArchery', author: 'ishid4', version: '2.0.5', side: 'ServerAndClient', cat: 'combat', desc: 'Улучшенная стрельба из лука: реалистичная баллистика, зум прицела и отмена натяжения по ПКМ, а также шанс подобрать уцелевшие стрелы.' },
+        { id: 'Azumatt-SaveCrossbowState', name: 'SaveCrossbowState', author: 'Azumatt', version: '1.0.4', side: 'ClientOnly', cat: 'combat', desc: 'Запоминает заряженное состояние арбалета при переключении оружия, чтобы не перезаряжать его заново каждый раз.' },
+        { id: 'Searica-DodgeShortcut', name: 'DodgeShortcut', author: 'Searica', version: '1.4.0', side: 'ClientOnly', cat: 'combat', desc: 'Выделенная кнопка для мгновенного кувырка в сторону движения без неловкого одновременного нажатия блока и прыжка.' },
+        { id: 'Vapok-ShieldMeBruh', name: 'ShieldMeBruh', author: 'Vapok', version: '2.1.10', side: 'ClientOnly', cat: 'combat', desc: 'Автоматически возвращает выбранный щит в левую руку после лука, кирки или молота, как только вы снова берёте одноручное оружие.' },
+        { id: 'Searica-WatchWhereYouStab', name: 'WatchWhereYouStab', author: 'Searica', version: '1.0.1', side: 'ClientOnly', cat: 'combat', desc: 'Помогает избегать случайных промахов и нежелательных ударов в ближнем бою при плотной схватке рядом с союзниками и питомцами.' },
+        { id: 'JereKuusela-Projectile_Collision', name: 'Projectile Collision', author: 'JereKuusela', version: '1.9.0', side: 'ServerAndClient', cat: 'combat', desc: 'Стрелы, болты и снаряды свободно пролетают сквозь железные решётки и оконные проёмы для удобной обороны укреплений.' },
+        { id: 'JereKuusela-Ore_Support', name: 'Ore Support', author: 'JereKuusela', version: '1.12.0', side: 'ClientOnly', cat: 'combat', desc: 'Подсвечивает скрытые точки опоры рудных жил и камней, позволяя красиво подкапывать и обрушивать залежи меди и серебра.' },
+
+        // 6. Карта, интерфейс и комфорт (12)
+        { id: 'RandyKnapp-MinimalStatusEffects', name: 'MinimalStatusEffects', author: 'RandyKnapp', version: '1.0.8', side: 'ClientOnly', cat: 'ui', desc: 'Аккуратный компактный список активных эффектов и баффов сбоку экрана вместо громоздких стандартных иконок.' },
+        { id: 'orfox-ValheimClock', name: 'ValheimClock', author: 'orfox', version: '1.5.3', side: 'ClientOnly', cat: 'ui', desc: 'Лаконичные внутриигровые часы в углу экрана, показывающие текущее время суток и приближение ночи.' },
+        { id: 'Azumatt-AzuHoverStats', name: 'AzuHoverStats', author: 'Azumatt', version: '1.1.11', side: 'ClientOnly', cat: 'ui', desc: 'Информативные подсказки при наведении: состояние роста растений, таймеры бродилен и готовность производственных станций.' },
+        { id: 'Azumatt-FirstPersonMode', name: 'FirstPersonMode', author: 'Azumatt', version: '1.4.6', side: 'ClientOnly', cat: 'ui', desc: 'Полноценный режим камеры от первого лица с настройкой угла обзора (FOV) для погружения в путешествия и стройку.' },
+        { id: 'Neobotics-HUDCompass', name: 'HUDCompass', author: 'Neobotics', version: '1.2.2', side: 'ClientOnly', cat: 'ui', desc: 'Удобная верхняя полоса компаса со сторонами света, метками карты и маркерами кораблей, тележек и порталов.' },
+        { id: 'ComfyMods-Pinnacle', name: 'Pinnacle', author: 'ComfyMods', version: '1.18.0', side: 'ClientOnly', cat: 'ui', desc: 'Улучшенная панель списка меток на карте с быстрым поиском, фильтрацией по иконкам и удобным редактированием точек.' },
+        { id: 'Atopy-QuickPing', name: 'QuickPing', author: 'Atopy', version: '1.7.1', side: 'ClientOnly', cat: 'ui', desc: 'Позволяет одной кнопкой отметить для команды руду, данж, сундук или интересное место под прицелом с всплывающим названием.' },
+        { id: 'nbusseneau-Better_Cartography_Table', name: 'Better Cartography Table', author: 'nbusseneau', version: '1.0.0', side: 'ServerAndClient', cat: 'ui', desc: 'Улучшенный обмен картами и метками через стол картографа, чтобы команда не теряла и не перемешивала личные пины.' },
+        { id: 'MSchmoecker-ContentsWithin', name: 'ContentsWithin', author: 'MSchmoecker', version: '2.2.0', side: 'ClientOnly', cat: 'ui', desc: 'Показывает компактное превью содержимого сундука при простом наведении прицела без необходимости открывать каждый ящик.' },
+        { id: 'shudnal-ConfigurationManager', name: 'ConfigurationManager', author: 'shudnal', version: '1.1.28', side: 'ClientOnly', cat: 'ui', desc: 'Внутриигровое меню настроек всех модов по клавише F1 с удобным поиском и подсказками параметров.' },
+        { id: 'Stonaar-ValheimSkipIntro', name: 'ValheimSkipIntro', author: 'Stonaar', version: '1.1.0', side: 'ClientOnly', cat: 'ui', desc: 'Пропускает стартовые заставки и логотипы при запуске клиента, сразу открывая главное меню игры.' },
+        { id: 'Owl-ValheimRuCloudBridge', name: 'ValheimRuCloudBridge', author: 'Owl', version: '1.0.0', side: 'ClientOnly', cat: 'ui', desc: 'Мост русских переводов конфигов и интерфейса (только клиент).' },
+
+        // 7. Технические фиксы сети, движка, звука и плавности работы (6)
+        { id: 'ontrigger-ValheimPerformanceOptimizations', name: 'ValheimPerformanceOptimizations', author: 'ontrigger', version: '2.5.2', side: 'ServerAndClient', cat: 'tech', desc: 'Оптимизация рендера, стриминга зон и нагрузки на движок для более стабильной плавности кадров на больших базах.' },
+        { id: 'MidnightMods-ValheimCommunityPatch', name: 'ValheimCommunityPatch', author: 'MidnightMods', version: '0.52.1', side: 'ServerAndClient', cat: 'tech', desc: 'Крупный набор исправлений ванильных ошибок Valheim 1.0 и точечных улучшений стабильности без изменения баланса.' },
+        { id: 'Smoothbrain-StartupAccelerator', name: 'StartupAccelerator', author: 'Smoothbrain', version: '1.0.3', side: 'ClientOnly', cat: 'tech', desc: 'Ускоряет холодную загрузку BepInEx-плагинов и ресурсов клиента при каждом запуске игры.' },
+        { id: 'Smoothbrain-Network', name: 'Network', author: 'Smoothbrain', version: '1.1.1', side: 'ServerAndClient', cat: 'tech', desc: 'Серверная оптимизация сетевого обмена: снижает накладные расходы пакетов и сглаживает задержки в кооперативе.' },
+        { id: 'ComfyMods-Unstrippable', name: 'Unstrippable', author: 'ComfyMods', version: '1.1.0', side: 'ServerAndClient', cat: 'tech', desc: 'Защищает данные ZDO построек и объектов мира от случайной обрезки при загрузке сохранений и обновлении модов.' },
+        { id: 'Neobotics-StopChoppyAudio', name: 'StopChoppyAudio', author: 'Neobotics', version: '1.0.0', side: 'ClientOnly', cat: 'tech', desc: 'Устраняет заикание и хрипы звука в насыщенных сценах, попутно снижая нагрузку на основной поток клиента.' },
+
+        // Служебные библиотеки (5)
+        { id: 'ValheimModding-Jotunn', name: 'Jotunn', author: 'ValheimModding', version: '2.30.3', side: 'Library', cat: 'lib', desc: 'Основная библиотека сообщества Valheim для корректной работы предметов, рецептов, интерфейса и сетевой синхронизации модов.' },
+        { id: 'ValheimModding-YamlDotNet', name: 'YamlDotNet', author: 'ValheimModding', version: '16.3.1', side: 'Library', cat: 'lib', desc: 'Служебная библиотека чтения и записи конфигурационных файлов в формате YAML.' },
+        { id: 'ValheimModding-JsonDotNET', name: 'JsonDotNET', author: 'ValheimModding', version: '13.0.4', side: 'Library', cat: 'lib', desc: 'Служебная библиотека сериализации данных JSON, используемая рядом плагинов.' },
+        { id: 'shudnal-ConditionalConfigSync', name: 'ConditionalConfigSync', author: 'shudnal', version: '1.0.11', side: 'Library', cat: 'lib', desc: 'Библиотека условной синхронизации конфигураций между сервером и клиентами.' },
+        { id: 'ZenDragon-Zen_ModLib', name: 'Zen ModLib', author: 'ZenDragon', version: '1.15.3', side: 'Library', cat: 'lib', desc: 'Общая вспомогательная библиотека для корректной работы линейки модов ZenDragon (ZenRedecorate, ZenUseItem).' }
+      ];
+
+      var SIDE_META = {
+        ServerAndClient: { label: 'Сервер и клиент', cls: 'side-both' },
+        ClientOnly: { label: 'Только клиент', cls: 'side-client' },
+        Library: { label: 'Библиотека', cls: 'side-lib' }
+      };
+
+      var activeCat = 'ALL';
+      var searchInput = document.getElementById('searchInput');
+      var sideFilter = document.getElementById('sideFilter');
+      var pillsEl = document.getElementById('categoryPills');
+      var containerEl = document.getElementById('modsContainer');
+      var countPill = document.getElementById('countPill');
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderPills() {
+        var counts = { ALL: MODS.length };
+        MODS.forEach(function (m) {
+          counts[m.cat] = (counts[m.cat] || 0) + 1;
+        });
+
+        var html = '<button class="filter-pill ' + (activeCat === 'ALL' ? 'active' : '') + '" type="button" data-cat="ALL">Все разделы <span class="pill-cnt">' + counts.ALL + '</span></button>';
+        CATEGORIES.forEach(function (c) {
+          html += '<button class="filter-pill ' + (activeCat === c.id ? 'active' : '') + '" type="button" data-cat="' + c.id + '">' + escapeHtml(c.short) + ' <span class="pill-cnt">' + (counts[c.id] || 0) + '</span></button>';
+        });
+        pillsEl.innerHTML = html;
+
+        pillsEl.querySelectorAll('.filter-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeCat = btn.getAttribute('data-cat') || 'ALL';
+            renderPills();
+            renderMods();
+          });
+        });
+      }
+
+      function renderMods() {
+        var query = (searchInput.value || '').trim().toLowerCase();
+        var sideVal = sideFilter.value || 'ALL';
+
+        var filtered = MODS.filter(function (m) {
+          if (activeCat !== 'ALL' && m.cat !== activeCat) return false;
+          if (sideVal !== 'ALL' && m.side !== sideVal) return false;
+          if (query) {
+            var hay = (m.name + ' ' + m.author + ' ' + m.id + ' ' + m.desc).toLowerCase();
+            if (hay.indexOf(query) === -1) return false;
+          }
+          return true;
+        });
+
+        countPill.innerHTML = 'Показано: <strong>' + filtered.length + '</strong> из ' + MODS.length;
+
+        if (!filtered.length) {
+          containerEl.innerHTML = '<div class="empty-state"><strong>Ничего не найдено</strong>Попробуйте изменить поисковый запрос или сбросить фильтры разделов.</div>';
+          return;
+        }
+
+        var html = '';
+        CATEGORIES.forEach(function (cat) {
+          var group = filtered.filter(function (m) { return m.cat === cat.id; });
+          if (!group.length) return;
+          html += '<section class="cat-group">';
+          html += '<div class="cat-group-head"><h3>' + escapeHtml(cat.title) + '</h3><span class="cat-cnt">' + group.length + '</span></div>';
+          html += '<div class="mods-grid">';
+          group.forEach(function (m) {
+            var sm = SIDE_META[m.side] || SIDE_META.ClientOnly;
+            html += '<article class="mod-card">';
+            html += '<div class="mod-top">';
+            html += '<div><div class="mod-title">' + escapeHtml(m.name) + '</div><div class="mod-meta">' + escapeHtml(m.author) + ' · v' + escapeHtml(m.version) + '</div></div>';
+            html += '<span class="side-badge ' + sm.cls + '">' + escapeHtml(sm.label) + '</span>';
+            html += '</div>';
+            html += '<p class="mod-desc">' + escapeHtml(m.desc) + '</p>';
+            html += '</article>';
+          });
+          html += '</div></section>';
+        });
+
+        containerEl.innerHTML = html;
+      }
+
+      searchInput.addEventListener('input', renderMods);
+      sideFilter.addEventListener('change', renderMods);
+
+      renderPills();
+      renderMods();
+    })();
+  </script>
+</body>
+</html>

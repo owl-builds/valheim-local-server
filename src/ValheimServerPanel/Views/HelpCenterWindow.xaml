@@ -1,0 +1,316 @@
+<Window x:Class="ValheimServerPanel.Views.HelpCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Справочник и обучение"
+        Width="1140" Height="740"
+        MinWidth="920" MinHeight="560"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgMainBrush}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Geometry x:Key="IconHelpQuickstart">M 8.5,1.5 L 3.5,8.5 L 7.8,8.5 L 6.8,14.5 L 12.5,7 L 8.2,7 Z</Geometry>
+        <Geometry x:Key="IconHelpFriends">M 6,7.5 A 2.5,2.5 0 1 1 6,2.5 A 2.5,2.5 0 1 1 6,7.5 M 1.8,13.5 C 1.8,11.2 3.6,9.8 6,9.8 C 8.4,9.8 10.2,11.2 10.2,13.5 M 11,7.3 A 2,2 0 1 0 11,3.3 M 11.4,9.9 C 13.1,10.2 14.3,11.4 14.3,13.5</Geometry>
+        <Geometry x:Key="IconHelpCommands">M 2,3.5 C 2,2.67 2.67,2 3.5,2 L 12.5,2 C 13.33,2 14,2.67 14,3.5 L 14,12.5 C 14,13.33 13.33,14 12.5,14 L 3.5,14 C 2.67,14 2,13.33 2,12.5 Z M 5,6 L 7.5,8.2 L 5,10.4 M 8.5,10.4 L 11,10.4</Geometry>
+        <Geometry x:Key="IconHelpMods">M 10.5,2.2 L 13.8,5.5 L 11.4,7.9 L 8.1,4.6 Z M 9.5,6 L 3.2,12.3 C 2.6,12.9 2.6,13.4 3.2,13.8 C 3.6,14.1 4.1,14 4.6,13.5 L 10.8,7.3</Geometry>
+        <Geometry x:Key="IconHelpFaq">M 8,2 A 6,6 0 1 0 8,14 A 6,6 0 1 0 8,2 M 6.4,6.2 A 1.7,1.7 0 0 1 9.7,6.7 C 9.7,7.7 8,8 8,9.2 M 8,11.2 L 8,11.5</Geometry>
+        <Geometry x:Key="IconHelpCatalog">M 2.5,3 L 13.5,3 M 2.5,8 L 13.5,8 M 2.5,13 L 10.5,13</Geometry>
+    </Window.Resources>
+
+    <Border Background="{StaticResource BgMainBrush}"
+            BorderBrush="{StaticResource BorderPrimaryBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка окна -->
+            <Border Grid.Row="0"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <TextBlock Text="Справочник, инструкции и каталог модов"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="16,0,0,0"/>
+                    <Button Style="{StaticResource ChromeCloseButton}"
+                            HorizontalAlignment="Right"
+                            Click="BtnClose_Click"
+                            ToolTip="Закрыть">
+                        <Path Data="M 1,1 L 10,10 M 10,1 L 1,10"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="11" Height="11"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Двухколоночная рабочая зона -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="270"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая колонка: поиск и оглавление -->
+                <Border Grid.Column="0"
+                        Background="{StaticResource BgSidebarBrush}"
+                        BorderBrush="{StaticResource BorderPrimaryBrush}"
+                        BorderThickness="0,0,1,0">
+                    <Grid Margin="12,14,12,12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="БАЗА ЗНАНИЙ"
+                                   Style="{StaticResource SectionCaption}"
+                                   Margin="4,0,0,8"/>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,12">
+                            <TextBox x:Name="TxtSearch"
+                                     Height="32"
+                                     FontSize="12"
+                                     Padding="10,4"
+                                     TextChanged="TxtSearch_TextChanged"/>
+                            <TextBlock x:Name="TxtSearchPlaceholder"
+                                       Text="Поиск по темам, командам, модам..."
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="11,0,0,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"/>
+                        </Grid>
+
+                        <StackPanel Grid.Row="2">
+                            <RadioButton x:Name="NavQuickstart"
+                                         GroupName="HelpNav"
+                                         Content="Быстрый старт для хоста"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpQuickstart}"
+                                         IsChecked="True"
+                                         Checked="HelpNav_Checked"
+                                         Margin="0,0,0,2"/>
+                            <RadioButton x:Name="NavFriends"
+                                         GroupName="HelpNav"
+                                         Content="Памятка для друзей"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpFriends}"
+                                         Checked="HelpNav_Checked"
+                                         Margin="0,0,0,2"/>
+                            <RadioButton x:Name="NavCommands"
+                                         GroupName="HelpNav"
+                                         Content="Шпаргалка команд"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpCommands}"
+                                         Checked="HelpNav_Checked"
+                                         Margin="0,0,0,2"/>
+                            <RadioButton x:Name="NavModsCfg"
+                                         GroupName="HelpNav"
+                                         Content="Моды, .cfg и обновления"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpMods}"
+                                         Checked="HelpNav_Checked"
+                                         Margin="0,0,0,2"/>
+                            <RadioButton x:Name="NavFaq"
+                                         GroupName="HelpNav"
+                                         Content="Частые проблемы (FAQ)"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpFaq}"
+                                         Checked="HelpNav_Checked"
+                                         Margin="0,0,0,2"/>
+                            <Border Height="1" Background="{StaticResource BorderPrimaryBrush}" Margin="6,8,6,8"/>
+                            <RadioButton x:Name="NavCatalog"
+                                         GroupName="HelpNav"
+                                         Content="Каталог модов (193)"
+                                         Style="{StaticResource SidebarNavButton}"
+                                         Tag="{StaticResource IconHelpCatalog}"
+                                         Checked="HelpNav_Checked"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                            <Button x:Name="BtnStartTour"
+                                    Content="Пройти вводный тур (6 шагов)"
+                                    Style="{StaticResource GoldOutlineButton}"
+                                    Padding="12,8"
+                                    FontSize="12"
+                                    Click="BtnStartTour_Click"/>
+                            <TextBlock x:Name="TxtKnowledgeStatus"
+                                       FontSize="10.5"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="4,8,4,0"
+                                       TextWrapping="Wrap"/>
+
+                            <Border Height="1"
+                                    Background="{StaticResource BorderPrimaryBrush}"
+                                    Margin="2,10,2,8"/>
+
+                            <TextBlock Text="О ПРОГРАММЕ"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       Margin="4,0,4,3"/>
+                            <TextBlock Text="Valheim Local Server v2.3.0 - PolyForm Noncommercial 1.0.0"
+                                       FontSize="10.2"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="4,0,4,7"
+                                       TextWrapping="Wrap"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Content="GitHub"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="8,5"
+                                        FontSize="11"
+                                        Click="BtnOpenGitHub_Click"/>
+                                <Button Grid.Column="2"
+                                        Content="Сайт и моды"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Padding="8,5"
+                                        FontSize="11"
+                                        Click="BtnOpenSite_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Правая колонка: содержимое выбранного раздела -->
+                <Grid Grid.Column="1" Margin="22,18,22,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок раздела -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock x:Name="TxtSectionTitle"
+                                       Text="Быстрый старт для хоста"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="TxtSectionSubtitle"
+                                       Text=""
+                                       FontSize="12.8"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Button x:Name="BtnCopyFriendMemo"
+                                Grid.Column="1"
+                                Content="Скопировать памятку для друзей (Telegram/Discord)"
+                                Style="{StaticResource GoldPrimaryButton}"
+                                Padding="14,8"
+                                FontSize="12"
+                                VerticalAlignment="Center"
+                                Visibility="Collapsed"
+                                Click="BtnCopyFriendMemo_Click"/>
+                    </Grid>
+
+                    <!-- Контекстные фильтры (для команд или каталога модов) -->
+                    <StackPanel x:Name="PanelCommandFilters"
+                                Grid.Row="1"
+                                Orientation="Horizontal"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                        <RadioButton x:Name="RbCmdAll"
+                                     GroupName="CmdFilter"
+                                     Content="Все команды"
+                                     Style="{StaticResource SegmentTabButton}"
+                                     IsChecked="True"
+                                     Checked="CmdFilter_Checked"
+                                     Margin="0,0,6,0"/>
+                        <RadioButton x:Name="RbCmdServer"
+                                     GroupName="CmdFilter"
+                                     Content="Серверная консоль"
+                                     Style="{StaticResource SegmentTabButton}"
+                                     Checked="CmdFilter_Checked"
+                                     Margin="0,0,6,0"/>
+                        <RadioButton x:Name="RbCmdAdmin"
+                                     GroupName="CmdFilter"
+                                     Content="Админ F5"
+                                     Style="{StaticResource SegmentTabButton}"
+                                     Checked="CmdFilter_Checked"/>
+                    </StackPanel>
+
+                    <Grid x:Name="PanelCatalogFilters"
+                          Grid.Row="1"
+                          Margin="0,0,0,12"
+                          Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,10,0">
+                            <TextBlock Text="Раздел:" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <ComboBox x:Name="CmbCatalogCategory"
+                                      Width="190" Height="30" FontSize="12"
+                                      SelectionChanged="CatalogFilter_Changed"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,10,0">
+                            <TextBlock Text="Изменения:" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <ComboBox x:Name="CmbCatalogImpact"
+                                      Width="160" Height="30" FontSize="12"
+                                      SelectionChanged="CatalogFilter_Changed"/>
+                        </StackPanel>
+
+                        <TextBlock x:Name="TxtCatalogCount"
+                                   Grid.Column="2"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="3"
+                                Content="Обновить каталог"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="11,5"
+                                FontSize="11.5"
+                                Click="BtnReloadCatalog_Click"/>
+                    </Grid>
+
+                    <!-- Основной прокручиваемый список карточек -->
+                    <ScrollViewer x:Name="ScrollContent"
+                                  Grid.Row="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="PanelContent"/>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

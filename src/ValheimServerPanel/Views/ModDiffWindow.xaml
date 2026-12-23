@@ -1,0 +1,308 @@
+<Window x:Class="ValheimServerPanel.Views.ModDiffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Изменения модов"
+        Width="1160" Height="720"
+        MinWidth="960" MinHeight="560"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgMainBrush}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{StaticResource BgMainBrush}"
+            BorderBrush="{StaticResource BorderPrimaryBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка окна -->
+            <Border Grid.Row="0"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <TextBlock Text="Изменения модов после обновления в Gale"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="TxtHeaderSubtitle"
+                                   Text="Понятное сравнение версий и настроек сборки"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextMutedBrush}"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource ChromeCloseButton}"
+                            HorizontalAlignment="Right"
+                            Click="BtnClose_Click"
+                            ToolTip="Закрыть (Esc)">
+                        <Path Data="M 1,1 L 10,10 M 10,1 L 1,10"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.25"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="11" Height="11"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Панель выбора снимков -->
+            <Border Grid.Row="1"
+                    Background="{StaticResource BgSidebarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="280"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="280"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Text="БЫЛО:"
+                               Style="{StaticResource SectionCaption}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+                    <ComboBox x:Name="CmbOldSnapshot"
+                              Grid.Column="1"
+                              Height="30"
+                              MinWidth="280"
+                              HorizontalAlignment="Stretch"
+                              VerticalContentAlignment="Center"
+                              SelectionChanged="SnapshotCombo_SelectionChanged"/>
+
+                    <TextBlock Grid.Column="2"
+                               Text="->"
+                               Foreground="{StaticResource AccentGoldBrush}"
+                               FontWeight="Bold"
+                               FontFamily="{StaticResource MonoFontFamily}"
+                               VerticalAlignment="Center"
+                               Margin="12,0"/>
+
+                    <TextBlock Grid.Column="3"
+                               Text="СТАЛО:"
+                               Style="{StaticResource SectionCaption}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0"/>
+                    <ComboBox x:Name="CmbNewSnapshot"
+                              Grid.Column="4"
+                              Height="30"
+                              MinWidth="280"
+                              HorizontalAlignment="Stretch"
+                              VerticalContentAlignment="Center"
+                              SelectionChanged="SnapshotCombo_SelectionChanged"/>
+
+                    <Button x:Name="BtnCompare"
+                            Grid.Column="5"
+                            Content="Сравнить"
+                            Style="{StaticResource GoldPrimaryButton}"
+                            Margin="14,0,0,0"
+                            Padding="14,6"
+                            Click="BtnCompare_Click"/>
+                    <Button x:Name="BtnRescan"
+                            Grid.Column="6"
+                            Content="Обновить проверку"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="8,0,0,0"
+                            Padding="12,6"
+                            Click="BtnRescan_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- Плашка главного подозреваемого / базовой ревизии -->
+            <Border x:Name="BannerSuspect"
+                    Grid.Row="2"
+                    Visibility="Collapsed"
+                    Margin="18,12,18,0"
+                    Padding="14,10"
+                    CornerRadius="8"
+                    BorderThickness="1"
+                    Background="{StaticResource DangerRedBgBrush}"
+                    BorderBrush="{StaticResource DangerRedBorderBrush}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="BadgeSuspectBorder"
+                            Grid.Column="0"
+                            Background="#3DC94A4A"
+                            BorderBrush="{StaticResource DangerRedBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,3"
+                            VerticalAlignment="Center"
+                            Margin="0,0,12,0">
+                        <TextBlock x:Name="TxtBannerBadge"
+                                   Text="ВОЗМОЖНАЯ ПРИЧИНА СБОЯ"
+                                   FontSize="10.5"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource DangerRedTextBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtBannerTitle"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock x:Name="TxtBannerDesc"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- KPI сводка и фильтры вкладок -->
+            <Grid Grid.Row="3" Margin="18,12,18,8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <UniformGrid Grid.Row="0" Columns="6" Margin="0,0,0,12">
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ВСЕГО ПАКЕТОВ" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiTotal" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ДОБАВЛЕНО" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiAdded" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource OnlineGreenTextBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="УДАЛЕНО" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiRemoved" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource DangerRedTextBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="ОБНОВЛЕНО" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiUpdated" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource AccentGoldHoverBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9" Margin="0,0,8,0">
+                        <StackPanel>
+                            <TextBlock Text="НАСТРОЙКИ" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiCfg" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource WarnAmberTextBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="12,9">
+                        <StackPanel>
+                            <TextBlock Text="ВАЖНЫЕ СЕРВЕРНЫЕ" Style="{StaticResource SectionCaption}" FontSize="10"/>
+                            <TextBlock x:Name="TxtKpiServerSync" Text="0" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource AccentGoldBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <RadioButton x:Name="TabDiffAll"
+                                 Content="Все изменения"
+                                 GroupName="ModDiffTab"
+                                 Style="{StaticResource SegmentTabButton}"
+                                 IsChecked="True"
+                                 Checked="FilterTab_Checked"/>
+                    <RadioButton x:Name="TabDiffVersions"
+                                 Content="Версии модов"
+                                 GroupName="ModDiffTab"
+                                 Style="{StaticResource SegmentTabButton}"
+                                 Margin="6,0,0,0"
+                                 Checked="FilterTab_Checked"/>
+                    <RadioButton x:Name="TabDiffCfg"
+                                 Content="Настройки"
+                                 GroupName="ModDiffTab"
+                                 Style="{StaticResource SegmentTabButton}"
+                                 Margin="6,0,0,0"
+                                 Checked="FilterTab_Checked"/>
+                    <RadioButton x:Name="TabDiffServerSync"
+                                 Content="Важные серверные"
+                                 GroupName="ModDiffTab"
+                                 Style="{StaticResource SegmentTabButton}"
+                                 Margin="6,0,0,0"
+                                 Checked="FilterTab_Checked"/>
+                    <RadioButton x:Name="TabDiffCurrent"
+                                 Content="Текущий состав"
+                                 GroupName="ModDiffTab"
+                                 Style="{StaticResource SegmentTabButton}"
+                                 Margin="6,0,0,0"
+                                 Checked="FilterTab_Checked"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Основная область списка карточек -->
+            <Border Grid.Row="4"
+                    Margin="18,4,18,12"
+                    Background="{StaticResource BgTerminalBrush}"
+                    BorderBrush="{StaticResource BorderTerminalBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Padding="12">
+                    <StackPanel x:Name="PanelResults"/>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Нижняя строка статуса -->
+            <Border Grid.Row="5"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="18,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtStatusBar"
+                               Grid.Column="0"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"
+                               TextWrapping="Wrap"
+                               Text="Готово"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="Открыть папку снимков"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="12,6"
+                                Margin="0,0,8,0"
+                                Click="BtnOpenSnapshotsDir_Click"/>
+                        <Button Content="Закрыть"
+                                Style="{StaticResource SecondaryButton}"
+                                Padding="14,6"
+                                Click="BtnClose_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

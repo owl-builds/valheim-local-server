@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D10">
+  <title>Valheim Web Companion</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2L4 5.5v6c0 5.1 3.4 9.7 8 10.9 4.6-1.2 8-5.8 8-10.9v-6L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 7v9M8.5 10.5L12 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name" id="headerServerName">MyValheimServer</span>
+        <span class="mode-pill mode-offline" id="modePill">
+          <span class="mode-dot"></span>
+          <span id="modePillText">OFFLINE</span>
+        </span>
+      </div>
+
+      <nav class="segmented-nav" aria-label="Разделы">
+        <button type="button" class="seg-btn is-active" data-tab="status" id="navDesktopStatus">
+          <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true">
+            <path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Статус</span>
+        </button>
+        <button type="button" class="seg-btn" data-tab="admin" id="navDesktopAdmin">
+          <svg viewBox="0 0 24 24" class="nav-ico" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Пульт админа</span>
+          <span class="auth-dot hidden" id="authDotDesktop" title="Сессия активна"></span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="freshness" id="freshnessText">Загрузка...</span>
+        <button type="button" class="icon-btn" id="btnRefresh" title="Обновить данные" aria-label="Обновить данные">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 3v5.5h-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="mode-banner hidden" id="modeBanner" role="status">
+      <span class="mode-banner-text" id="modeBannerText"></span>
+      <button type="button" class="banner-retry hidden" id="btnBannerRetry">Повторить</button>
+    </div>
+
+    <section id="viewStatus" class="view-section">
+      <article class="card hero-card">
+        <div class="hero-accent"></div>
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div class="hero-meta-row">
+              <span class="status-badge" id="heroStateBadge">ОФЛАЙН</span>
+              <span class="meta-muted" id="heroVersion">Valheim v1.0.32</span>
+              <span class="meta-sep">-</span>
+              <span class="meta-muted tabular" id="heroUptime">Аптайм 0м</span>
+            </div>
+
+            <div class="hero-title-row">
+              <h1 class="hero-title" id="heroWorldName">MyWorld</h1>
+              <span class="preset-chip hidden" id="heroPresetChip"></span>
+            </div>
+
+            <div class="day-bar-block">
+              <div class="day-bar-head">
+                <span class="day-label">
+                  <svg viewBox="0 0 24 24" class="mini-ico gold" id="dayIcon" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <strong class="tabular" id="heroDayText">День 0</strong>
+                  <span class="meta-muted" id="heroPhaseText">Ожидание</span>
+                </span>
+                <span class="mono-time tabular" id="heroGameTime">00:00</span>
+              </div>
+              <div class="day-track">
+                <div class="day-sun-zone"></div>
+                <div class="day-marker" id="dayMarker"></div>
+              </div>
+            </div>
+
+            <div class="chips-row">
+              <span class="info-chip" id="chipWeather">Погода: Ясно</span>
+              <span class="info-chip chip-muted" id="chipEvent">Рейдов нет</span>
+              <span class="info-chip tabular" id="chipPlayers">0 / 10 игроков</span>
+              <span class="info-chip tabular" id="chipTick">
+                <span class="dot-inline" id="chipTickDot"></span>
+                <span id="chipTickText">0.0 / 50 т/с</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="hero-connect">
+            <div class="connect-label">АДРЕС ДЛЯ ПОДКЛЮЧЕНИЯ (ZEROTIER)</div>
+            <div class="connect-addr" id="connectAddress">127.0.0.1:2456</div>
+            <div class="connect-hint" id="connectHint">Прямое подключение UDP 2456, без crossplay</div>
+            <button type="button" class="btn-gold btn-copy" id="btnCopyAddress">
+              <svg viewBox="0 0 24 24" class="btn-ico" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span id="btnCopyAddressText">Скопировать адрес</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="layout-grid">
+        <article class="card telemetry-card grid-main">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                <path d="M3 17l5-5 4 4 9-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Здоровье сервера</span>
+            </h2>
+            <span class="pill-subtle tabular" id="historyWindowLabel">Последний час</span>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head">
+              <div>
+                <div class="chart-title">Серверный тикрейт</div>
+                <div class="chart-sub tabular" id="tickSubText">ср. шаг 0.0 мс (макс 0.0 мс)</div>
+              </div>
+              <div class="chart-kpi tabular" id="tickKpi">0.0 т/с</div>
+            </div>
+            <div class="chart-stage" id="tickChartStage">
+              <svg id="tickSvg" class="chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="График серверного тикрейта">
+                <defs>
+                  <linearGradient id="tickGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#34D399" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#34D399" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <g id="tickGrid"></g>
+                <line id="tickTargetLine" class="target-line" x1="0" y1="11" x2="600" y2="11"/>
+                <path id="tickArea" fill="url(#tickGrad)" d=""/>
+                <path id="tickLine" fill="none" stroke="#34D399" stroke-width="2" vector-effect="non-scaling-stroke" d=""/>
+              </svg>
+              <span class="chart-badge-norm">Норма 50 т/с</span>
+              <div class="chart-cursor hidden" id="tickCursor"></div>
+              <div class="chart-tooltip hidden tabular" id="tickTooltip"></div>
+            </div>
+            <div class="chart-axis tabular">
+              <span id="axisStartTick">-60м</span>
+              <span id="axisMidTick">-30м</span>
+              <span>Сейчас</span>
+            </div>
+          </div>
+
+          <div class="chart-divider"></div>
+
+          <div class="chart-block">
+            <div class="chart-head">
+              <div class="chart-title">Ресурсы хоста</div>
+              <div class="legend-row tabular">
+                <span class="legend-item">
+                  <span class="legend-dot gold"></span>
+                  <span id="ramKpi">ОЗУ 0.0 / 6.0 ГБ</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot slate"></span>
+                  <span id="cpuKpi">ЦП 0%</span>
+                </span>
+              </div>
+            </div>
+            <div class="chart-stage chart-stage-sm" id="resChartStage">
+              <svg id="resSvg" class="chart-svg" viewBox="0 0 600 100" preserveAspectRatio="none" aria-label="График ОЗУ и ЦП">
+                <defs>
+                  <linearGradient id="ramGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#C99A49" stop-opacity="0.18"/>
+                    <stop offset="100%" stop-color="#C99A49" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <g id="resGrid"></g>
+                <path id="ramArea" fill="url(#ramGrad)" d=""/>
+                <path id="ramLine" fill="none" stroke="#C99A49" stroke-width="2" vector-effect="non-scaling-stroke" d=""/>
+                <path id="cpuLine" fill="none" stroke="#8B94A5" stroke-width="1.5" vector-effect="non-scaling-stroke" d=""/>
+              </svg>
+              <div class="chart-cursor hidden" id="resCursor"></div>
+              <div class="chart-tooltip hidden tabular" id="resTooltip"></div>
+            </div>
+            <div class="chart-axis tabular">
+              <span id="axisStartRes">-60м</span>
+              <span id="axisMidRes">-30м</span>
+              <span>Сейчас</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card players-card grid-side">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M2.5 19a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="17.5" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M16.5 19a4.5 4.5 0 0 1 5-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span>Игроки онлайн</span>
+            </h2>
+            <span class="count-emerald tabular" id="playersCountBadge">0 / 10</span>
+          </div>
+          <div class="players-list" id="playersList"></div>
+        </article>
+
+        <article class="card mods-card grid-main">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                <path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 11l8-4.5M12 11v9M12 11L4 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>Моды сборки</span>
+            </h2>
+            <span class="pill-subtle tabular" id="modsTotalBadge">0</span>
+          </div>
+
+          <div class="mods-controls">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" class="search-ico" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input type="search" id="modsSearch" class="text-input search-input" placeholder="Поиск по названию или автору..." autocomplete="off">
+            </div>
+            <div class="filter-row" id="modsFilters">
+              <button type="button" class="filter-pill is-active" data-filter="all" id="filterAll">Все (0)</button>
+              <button type="button" class="filter-pill" data-filter="server" id="filterServer">Обязательные (0)</button>
+              <button type="button" class="filter-pill" data-filter="client" id="filterClient">Клиентские (0)</button>
+            </div>
+          </div>
+
+          <div class="mods-list" id="modsList"></div>
+        </article>
+
+        <article class="card guide-card grid-side">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M14.8 9.2l-1.9 5.6-5.6 1.9 1.9-5.6 5.6-1.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span>Как зайти за 2 минуты</span>
+            </h2>
+          </div>
+
+          <ol class="guide-steps">
+            <li>
+              <span class="step-num">1</span>
+              <div class="step-body">
+                <div class="step-title">ZeroTier</div>
+                <div class="step-text">Запустите ZeroTier и убедитесь, что статус подключения к нашей сети отображается как <strong>OK</strong>.</div>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">Моды в Gale</div>
+                <div class="step-text">Откройте Gale Mod Manager, выберите профиль сборки <code>ValheimServer</code> и нажмите <strong>Launch modded</strong>. Клиентские моды ставятся по желанию.</div>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">Прямое подключение</div>
+                <div class="step-text">
+                  В игре: <strong>Присоединиться - Добавить сервер</strong>, вставьте адрес:
+                  <div class="inline-copy-row">
+                    <code class="addr-chip" id="guideAddr">127.0.0.1:2456</code>
+                    <button type="button" class="mini-copy-btn" id="btnGuideCopy">Копировать</button>
+                  </div>
+                  Введите пароль сервера. Без галочки <strong>Crossplay</strong> (прямой UDP 2456).
+                </div>
+              </div>
+            </li>
+          </ol>
+
+          <div class="guide-note" id="guideNote">
+            Сервер скрыт из общего списка Steam (-public 0), вход выполняется только по прямому адресу ZeroTier.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="viewAdmin" class="view-section hidden">
+      <div class="login-wrap" id="adminLoginCard">
+        <article class="card login-card">
+          <div class="login-ico-wrap">
+            <svg viewBox="0 0 24 24" class="login-ico" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1 class="login-title">Пульт администратора</h1>
+          <p class="login-sub">Введите PIN-код из консоли хоста для управления сервером.</p>
+
+          <form id="loginForm" class="login-form">
+            <div class="pin-wrap">
+              <input type="password" id="pinInput" class="text-input pin-input tabular" inputmode="numeric" autocomplete="one-time-code" maxlength="32" placeholder="••••••" aria-label="PIN-код администратора">
+              <button type="button" class="pin-toggle" id="btnPinToggle" aria-label="Показать или скрыть PIN">Показать</button>
+            </div>
+            <button type="submit" class="btn-gold btn-full" id="btnLoginSubmit">Войти в пульт</button>
+          </form>
+
+          <div class="login-error hidden" id="loginError" role="alert"></div>
+          <div class="login-hint hidden" id="loginDemoHint">
+            В демо-режиме все команды симулируются локально без влияния на игровой сервер.
+          </div>
+        </article>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="admin-session-bar card">
+          <div class="session-left">
+            <span class="mode-dot online-dot"></span>
+            <span class="session-title">Сессия админа активна</span>
+            <span class="session-stats tabular" id="adminQuickStats">0.0 т/с | 0.0 ГБ | 0 игр.</span>
+          </div>
+          <button type="button" class="btn-outline-danger" id="btnLogout">Выйти</button>
+        </div>
+
+        <div class="admin-grid">
+          <div class="admin-col">
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                    <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Быстрые действия</span>
+                </h2>
+              </div>
+              <div class="quick-actions-grid">
+                <button type="button" class="action-tile action-tile-gold" id="btnActionSave">
+                  <svg viewBox="0 0 24 24" class="tile-ico" aria-hidden="true">
+                    <path d="M5 3h11l3 3v15H5V3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M8 3v6h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                  </svg>
+                  <span class="tile-title">Сохранить мир</span>
+                  <span class="tile-sub">Принудительный save</span>
+                </button>
+                <button type="button" class="action-tile" id="btnActionGc">
+                  <svg viewBox="0 0 24 24" class="tile-ico" aria-hidden="true">
+                    <rect x="4" y="6" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M8 10h2v4H8zM14 10h2v4h-2zM7 6V4M12 6V4M17 6V4M7 20v-2M12 20v-2M17 20v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <span class="tile-title">Очистка ОЗУ</span>
+                  <span class="tile-sub">Сборка мусора /gc</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                    <path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Объявление в чат (say)</span>
+                </h2>
+              </div>
+              <form id="sayForm" class="inline-form">
+                <input type="text" id="sayInput" class="text-input" maxlength="200" placeholder="Например: Рестарт через 5 минут...">
+                <button type="submit" class="btn-gold btn-send" id="btnSaySend">Отправить</button>
+              </form>
+              <div class="preset-chips">
+                <button type="button" class="preset-btn" data-say="Сохранение мира, возможна пауза на пару секунд.">Сохранение мира</button>
+                <button type="button" class="preset-btn" data-say="Перезапуск сервера через 5 минут.">Рестарт через 5 мин</button>
+                <button type="button" class="preset-btn" data-say="Сбор у главного портала.">Сбор у портала</button>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                    <path d="M4 6l6 6-6 6M12 18h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Консольная команда</span>
+                </h2>
+              </div>
+              <div class="preset-chips" id="cmdPresets">
+                <button type="button" class="preset-btn mono" data-cmd="info">info</button>
+                <button type="button" class="preset-btn mono" data-cmd="list">list</button>
+                <button type="button" class="preset-btn mono" data-cmd="save">save</button>
+                <button type="button" class="preset-btn mono" data-cmd="tod 0.5">tod 0.5</button>
+                <button type="button" class="preset-btn mono" data-cmd="env Clear">env Clear</button>
+                <button type="button" class="preset-btn mono" data-cmd="stopevent">stopevent</button>
+              </div>
+              <form id="cmdForm" class="inline-form">
+                <input type="text" id="cmdInput" class="text-input mono" maxlength="256" placeholder="Введите команду из allowlist...">
+                <button type="submit" class="btn-secondary btn-send" id="btnCmdSend">Выполнить</button>
+              </form>
+              <div class="cmd-output hidden" id="cmdOutputBox">
+                <div class="cmd-output-head">
+                  <span id="cmdOutputTitle">Вывод команды</span>
+                  <button type="button" class="link-btn" id="btnClearCmdOutput">Очистить</button>
+                </div>
+                <pre class="cmd-output-pre" id="cmdOutputPre"></pre>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                    <circle cx="10" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M3 19a7 7 0 0 1 14 0M17 11l4 4M21 11l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  <span>Игроки и кик</span>
+                </h2>
+                <button type="button" class="link-btn" id="btnReloadLists">Перечитать списки</button>
+              </div>
+              <div class="admin-players-list" id="adminPlayersList"></div>
+            </article>
+          </div>
+
+          <div class="admin-col">
+            <article class="card logs-card">
+              <div class="card-head logs-head">
+                <div class="logs-tabs" role="tablist">
+                  <button type="button" class="log-tab is-active" data-log="server" id="logTabServer">Сервер</button>
+                  <button type="button" class="log-tab" data-log="bepinex" id="logTabBepinex">BepInEx</button>
+                </div>
+                <div class="logs-controls">
+                  <button type="button" class="chip-btn" id="btnLogPause">Пауза</button>
+                  <button type="button" class="chip-btn hidden" id="btnLogBottom">Вниз</button>
+                </div>
+              </div>
+              <div class="log-terminal" id="logTerminal" aria-live="polite"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">
+                  <svg viewBox="0 0 24 24" class="card-ico" aria-hidden="true">
+                    <path d="M4 7h16v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M3 7l2-4h14l2 4M10 12h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Последние бэкапы</span>
+                </h2>
+                <span class="pill-subtle tabular" id="backupsSummaryBadge">0 архивов</span>
+              </div>
+              <div class="backups-list" id="backupsList"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-tabbar" aria-label="Мобильная навигация">
+    <button type="button" class="mob-tab is-active" data-tab="status" id="navMobileStatus">
+      <span class="mob-tab-bar"></span>
+      <svg viewBox="0 0 24 24" class="mob-ico" aria-hidden="true">
+        <path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Статус</span>
+    </button>
+    <button type="button" class="mob-tab" data-tab="admin" id="navMobileAdmin">
+      <span class="mob-tab-bar"></span>
+      <svg viewBox="0 0 24 24" class="mob-ico" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>Пульт</span>
+      <span class="auth-dot-mob hidden" id="authDotMobile"></span>
+    </button>
+  </nav>
+
+  <div class="modal-backdrop hidden" id="kickModal" role="dialog" aria-modal="true" aria-labelledby="kickModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="kickModalTitle">Кикнуть игрока?</h3>
+      <p class="modal-text" id="kickModalText">Игрок будет отключён от сервера немедленно.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary modal-btn" id="btnKickCancel">Отмена</button>
+        <button type="button" class="btn-danger modal-btn" id="btnKickConfirm">Подтвердить кик</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

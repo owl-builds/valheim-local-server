@@ -1,0 +1,245 @@
+<Window x:Class="ValheimServerPanel.Views.ShareServerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Пригласить друзей и собрать пакет"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Width="740"
+        Height="640"
+        Background="{StaticResource BgMainBrush}"
+        ShowInTaskbar="False">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Border Background="{StaticResource BgInspectorBrush}"
+            BorderBrush="{StaticResource BorderControlBrush}"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка окна -->
+            <Border Grid.Row="0"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,0,0,1"
+                    CornerRadius="10,10,0,0"
+                    Padding="20,14"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Пригласить друзей и собрать клиентский пакет"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="TxtHeaderMeta"
+                                   Text="Карточка для Telegram / Discord и ZIP-архив с конфигами, переводами и 2-секундным чекером"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource FlatIconButton}"
+                            Click="BtnClose_Click"
+                            VerticalAlignment="Top"
+                            Margin="12,0,-6,0"
+                            ToolTip="Закрыть (Esc)">
+                        <Path Data="M 1,1 L 9,9 M 9,1 L 1,9"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.4"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"/>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Параметры карточки -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource SurfaceCard}"
+                    Margin="20,16,20,12"
+                    Padding="16,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="ОСНОВНОЙ АДРЕС:"
+                                       Style="{StaticResource SectionCaption}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,10,0"/>
+                            <RadioButton x:Name="RadIpZeroTier"
+                                         Content="ZeroTier"
+                                         GroupName="ShareIpSource"
+                                         Style="{StaticResource SegmentTabButton}"
+                                         IsChecked="True"
+                                         Checked="Option_Changed"/>
+                            <RadioButton x:Name="RadIpLan"
+                                         Content="LAN (локальная сеть)"
+                                         GroupName="ShareIpSource"
+                                         Style="{StaticResource SegmentTabButton}"
+                                         Margin="6,0,0,0"
+                                         Checked="Option_Changed"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Margin="0,10,0,0"
+                            Background="{StaticResource BgInputBrush}"
+                            BorderBrush="{StaticResource BorderPrimaryBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="10,5"
+                            HorizontalAlignment="Left">
+                        <TextBlock x:Name="TxtNetSummary"
+                                   FontFamily="{StaticResource MonoFontFamily}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource AccentGoldHoverBrush}"
+                                   Text="Определение адреса..."/>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <CheckBox x:Name="ChkHidePassword"
+                                  Content="Скрыть пароль звёздочками в карточке"
+                                  IsChecked="False"
+                                  Checked="Option_Changed"
+                                  Unchecked="Option_Changed"/>
+                        <CheckBox x:Name="ChkIncludeLanFallback"
+                                  Content="Добавить запасной адрес"
+                                  IsChecked="True"
+                                  Margin="22,0,0,0"
+                                  Checked="Option_Changed"
+                                  Unchecked="Option_Changed"/>
+                    </StackPanel>
+                    <TextBlock Text="В ZIP-пакет автоматически встроен 2-секундный чекер готовности игры (со скриптом быстрой проверки готовности)."
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               Margin="0,10,0,0"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Предпросмотр текста приглашения -->
+            <Border Grid.Row="2"
+                    Background="{StaticResource BgTerminalBrush}"
+                    BorderBrush="{StaticResource BorderTerminalBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Margin="20,0,20,12"
+                    Padding="2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="12,7">
+                        <Grid>
+                            <TextBlock Text="ПРЕДПРОСМОТР ПРИГЛАШЕНИЯ (TELEGRAM / DISCORD)"
+                                       Style="{StaticResource SectionCaption}"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtModsCountBadge"
+                                       HorizontalAlignment="Right"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Text=""/>
+                        </Grid>
+                    </Border>
+
+                    <TextBox x:Name="TxtInvitePreview"
+                             Grid.Row="1"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             VerticalContentAlignment="Top"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="12,10"
+                             FontFamily="{StaticResource MonoFontFamily}"
+                             FontSize="12"
+                             Foreground="{StaticResource TextPrimaryBrush}"/>
+                </Grid>
+            </Border>
+
+            <!-- Нижняя панель кнопок и статуса -->
+            <Border Grid.Row="3"
+                    Background="{StaticResource BgTitleBarBrush}"
+                    BorderBrush="{StaticResource BorderPrimaryBrush}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,10,10"
+                    Padding="20,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="BannerStatus"
+                            Grid.Row="0"
+                            Visibility="Collapsed"
+                            Background="{StaticResource OnlineGreenBgBrush}"
+                            BorderBrush="{StaticResource OnlineGreenBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="12,8"
+                            Margin="0,0,0,12">
+                        <TextBlock x:Name="TxtStatusMessage"
+                                   FontSize="12"
+                                   Foreground="{StaticResource OnlineGreenTextBrush}"
+                                   TextWrapping="Wrap"/>
+                    </Border>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="BtnExportZip"
+                                Grid.Column="0"
+                                Content="Собрать ZIP-пакет конфигов и переводов для друзей"
+                                Style="{StaticResource GoldOutlineButton}"
+                                Padding="14,9"
+                                ToolTip="В архив автоматически вкладывается 2-секундный чекер готовности игры (со скриптом быстрой проверки готовности)"
+                                Click="BtnExportZip_Click"/>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button x:Name="BtnCopyInvite"
+                                    Content="Скопировать приглашение для Telegram / Discord"
+                                    Style="{StaticResource GoldPrimaryButton}"
+                                    Padding="16,9"
+                                    Click="BtnCopyInvite_Click"/>
+                            <Button Content="Закрыть"
+                                    Style="{StaticResource QuietOutlineButton}"
+                                    Margin="8,0,0,0"
+                                    Padding="14,9"
+                                    Click="BtnClose_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

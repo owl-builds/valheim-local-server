@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valheim Local Server - Windows-панель управления модовым сервером Valheim 1.0</title>
+  <meta name="description" content="Удобный Windows-лаунчер и панель управления локальным модовым сервером Valheim 1.0 для компании друзей: авто-синк Gale, тикрейт 50 Гц, русский редактор конфигов, ZeroTier, веб-пульт и Discord-бот.">
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="Valheim Local Server - на главную">
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 2.5L5.5 7.5V16.8C5.5 24.4 10.8 30.7 18 33.5C25.2 30.7 30.5 24.4 30.5 16.8V7.5L18 2.5Z" fill="#12161D" stroke="#C99A49" stroke-width="1.8"/>
+          <path d="M18 7.5V27.5M18 11.5L12.5 17M18 11.5L23.5 17M14.2 22.8L18 19L21.8 22.8" stroke="#D8AD5E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">
+          <span>Valheim Local Server</span>
+          <span class="brand-sub">v2.3.0 · Nordic Obsidian</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav">Меню</button>
+
+      <nav class="site-nav" id="siteNav" aria-label="Основная навигация">
+        <a class="nav-link" href="#features">Возможности</a>
+        <a class="nav-link" href="#screenshots">Скриншоты</a>
+        <a class="nav-link" href="#quickstart">Быстрый старт</a>
+        <a class="nav-link" href="./modpack/">Сборка (78 пакетов)</a>
+        <a class="nav-link" href="./hotkeys/">Карта клавиш</a>
+        <a class="nav-link nav-ext" href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <span class="badge"><span class="badge-dot"></span>v2.3.0 · Valheim 1.0 · Windows x64</span>
+        <h1>Valheim Local Server</h1>
+        <p class="hero-lead">Удобный Windows-лаунчер и панель управления локальным модовым сервером Valheim 1.0 для компании друзей. Автоматическая синхронизация модов из Gale, честный тикрейт 50 Гц, русский редактор конфигов, сеть ZeroTier, встроенный веб-пульт и чистый Discord-бот в одном приложении.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/owl-builds/valheim-local-server/releases/latest" target="_blank" rel="noopener noreferrer">Скачать релиз v2.3.0</a>
+          <a class="btn" href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">Открыть GitHub</a>
+          <a class="btn btn-ghost" href="./modpack/">Пример сборки модов (78 пакетов)</a>
+        </div>
+
+        <div class="hero-metrics" aria-label="Ключевые параметры">
+          <div class="metric-card">
+            <div class="metric-val green">50 Гц</div>
+            <div class="metric-label">Мониторинг тикрейта FixedUpdate</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">78 пакетов</div>
+            <div class="metric-label">73 мода + 5 библиотек в примере</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">RU .cfg</div>
+            <div class="metric-label">Понятный редактор с подсказками</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">ZeroTier</div>
+            <div class="metric-label">Локальная игра без проброса портов</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Ключевые возможности</h2>
+            <p class="section-desc">Всё необходимое для запуска стабильного приватного сервера без ручной правки скриптов, сложных docker-стеков и конфликтов модов.</p>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </div>
+            <h3>Авто-синк Gale и Prefab Wipe Guard</h3>
+            <p>Синхронизация Thunderstore и Hexium прямо из профиля Gale Mod Manager. Отсеивает клиентские плагины и защищает префабы мира от случайного удаления при обновлении модов.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </div>
+            <h3>Честный тикрейт 50 Гц и метрики</h3>
+            <p>Встроенный мост <span class="inline-code">ValheimPanelBridge</span> снимает реальный тикрейт (т/с), время тика, нагрузку ЦП и ОЗУ без влияния на стабильность мира и плавность работы.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+            </div>
+            <h3>Русский редактор настроек .cfg</h3>
+            <p>Редактируйте параметры всех серверных модов в удобных карточках на русском языке с готовыми рекомендациями баланса Vanilla+ и безопасным сохранением.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <path d="M8 21h8"/>
+                <path d="M12 18v3"/>
+                <path d="M7 11h10"/>
+              </svg>
+            </div>
+            <h3>Сеть ZeroTier + встроенный Веб-пульт</h3>
+            <p>Работает напрямую поверх ZeroTier и LAN (UDP 2456-2458) без <span class="inline-code">-crossplay</span>. Друзья видят статус мира, онлайн, день, погоду и события прямо с телефона.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3>Чистый Discord-бот на кнопках</h3>
+            <p>Управление без спама в канале: интерактивные кнопки, исчезающие персональные ответы и аккуратная ежедневная летопись игрового мира в 05:00.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <h3>ИИ-помощник и автодиагностика</h3>
+            <p>Встроенный модуль диагностики проверяет сеть, брандмауэр, порты, чанк-мир и логи BepInEx, а ИИ-помощник помогает быстро разобрать причину сбоев и конфликтов.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Скриншоты панели</h2>
+            <p class="section-desc">Нажмите на любой снимок, чтобы открыть просмотр во весь экран. Поддерживаются стрелки клавиатуры и клавиша Escape.</p>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <button class="shot-card" type="button" data-index="0" data-src="./assets/01_console.png" data-caption="Консоль и живые метрики тикрейта 50 Гц">
+            <div class="shot-frame">
+              <img src="./assets/01_console.png" alt="Консоль и живые метрики тикрейта 50 Гц" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">01</span>
+              <span class="shot-caption">Консоль и живые метрики тикрейта 50 Гц</span>
+            </div>
+          </button>
+
+          <button class="shot-card" type="button" data-index="1" data-src="./assets/02_mod_config_ru.png" data-caption="Русский редактор настроек .cfg с рекомендациями">
+            <div class="shot-frame">
+              <img src="./assets/02_mod_config_ru.png" alt="Русский редактор настроек .cfg с рекомендациями" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">02</span>
+              <span class="shot-caption">Русский редактор настроек .cfg с рекомендациями</span>
+            </div>
+          </button>
+
+          <button class="shot-card" type="button" data-index="2" data-src="./assets/03_discord_bot.png" data-caption="Discord-пульт на кнопках и ежедневная летопись в 05:00">
+            <div class="shot-frame">
+              <img src="./assets/03_discord_bot.png" alt="Discord-пульт на кнопках и ежедневная летопись в 05:00" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">03</span>
+              <span class="shot-caption">Discord-пульт на кнопках и ежедневная летопись в 05:00</span>
+            </div>
+          </button>
+
+          <button class="shot-card" type="button" data-index="3" data-src="./assets/04_doctor_diagnostics.png" data-caption="Проверка и диагностика сети, портов и мира">
+            <div class="shot-frame">
+              <img src="./assets/04_doctor_diagnostics.png" alt="Проверка и диагностика сети, портов и мира" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">04</span>
+              <span class="shot-caption">Проверка и диагностика сети, портов и мира</span>
+            </div>
+          </button>
+
+          <button class="shot-card" type="button" data-index="4" data-src="./assets/05_mod_diff.png" data-caption="Сравнение изменений модов после обновления в Gale">
+            <div class="shot-frame">
+              <img src="./assets/05_mod_diff.png" alt="Сравнение изменений модов после обновления в Gale" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">05</span>
+              <span class="shot-caption">Сравнение изменений модов после обновления в Gale</span>
+            </div>
+          </button>
+
+          <button class="shot-card" type="button" data-index="5" data-src="./assets/06_web_companion.png" data-caption="Встроенный Веб-пульт для друзей (телефон и ПК)">
+            <div class="shot-frame">
+              <img src="./assets/06_web_companion.png" alt="Встроенный Веб-пульт для друзей (телефон и ПК)" loading="lazy">
+              <span class="shot-zoom">Увеличить</span>
+            </div>
+            <div class="shot-meta">
+              <span class="shot-num">06</span>
+              <span class="shot-caption">Встроенный Веб-пульт для друзей (телефон и ПК)</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Быстрый старт за 4 шага</h2>
+            <p class="section-desc">Поднимите собственный модовый сервер на Windows 10/11 без долгой ручной настройки.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Скачайте релиз v2.3.0</h3>
+            <p>Загрузите свежий архив из <a href="https://github.com/owl-builds/valheim-local-server/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> и распакуйте в удобную папку.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Автопоиск Steam и Gale</h3>
+            <p>При первом запуске панель сама найдёт установленный Valheim Dedicated Server, профили Gale Mod Manager и проверит зависимости.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>ZeroTier и Discord-бот</h3>
+            <p>Укажите свою сеть ZeroTier для прямой игры без проброса портов и при желании подключите Discord-бота на кнопках.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">4</span>
+            <h3>Поделитесь кодом профиля</h3>
+            <p>Передайте друзьям код профиля Gale и пароль мира, выполните синхронизацию модов и нажимайте запуск сервера.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Интерактивные демо-страницы</h2>
+            <p class="section-desc">Готовые материалы, которыми удобно делиться с командой перед первым заходом в мир.</p>
+          </div>
+        </div>
+
+        <div class="promo-grid">
+          <a class="promo-card" href="./modpack/">
+            <span class="promo-tag">Каталог и памятка</span>
+            <h3>Пример сборки Vanilla+ и памятка входа</h3>
+            <p>Полный интерактивный список всех 78 пакетов (73 игровых и фикс-мода + 5 библиотек) с поиском, фильтрами по 7 разделам и безопасной инструкцией подключения в 3 шага.</p>
+            <span class="promo-cta">Открыть сборку -&gt;</span>
+          </a>
+
+          <a class="promo-card" href="./hotkeys/">
+            <span class="promo-tag">Интерактивный аудит</span>
+            <h3>Интерактивная карта клавиш</h3>
+            <p>Наглядная схема клавиатуры и мыши с переключателем конфликтов ДО и чистой бесконфликтной раскладки ПОСЛЕ, фильтрами по задачам и шпаргалкой для Telegram.</p>
+            <span class="promo-cta">Открыть карту клавиш -&gt;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр скриншота">
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <div>
+          <span class="lightbox-caption" id="lightboxCaption"></span>
+          <span class="lightbox-counter" id="lightboxCounter"></span>
+        </div>
+        <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="lightbox-stage">
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="Предыдущий скриншот">&#8249;</button>
+        <img id="lightboxImg" src="" alt="">
+        <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="Следующий скриншот">&#8250;</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Copyright (c) 2026 Artem Efimenko (owl-builds) · PolyForm Noncommercial License 1.0.0</div>
+      <div class="footer-links">
+        <a href="./modpack/">Сборка (78 пакетов)</a>
+        <a href="./hotkeys/">Карта клавиш</a>
+        <a href="https://github.com/owl-builds/valheim-local-server" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/owl-builds/valheim-local-server/releases/latest" target="_blank" rel="noopener noreferrer">Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var navToggle = document.getElementById('navToggle');
+      var siteNav = document.getElementById('siteNav');
+      if (navToggle && siteNav) {
+        navToggle.addEventListener('click', function () {
+          var open = siteNav.classList.toggle('open');
+          navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        siteNav.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            siteNav.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.shot-card'));
+      var lightbox = document.getElementById('lightbox');
+      var lbImg = document.getElementById('lightboxImg');
+      var lbCaption = document.getElementById('lightboxCaption');
+      var lbCounter = document.getElementById('lightboxCounter');
+      var lbClose = document.getElementById('lightboxClose');
+      var lbPrev = document.getElementById('lightboxPrev');
+      var lbNext = document.getElementById('lightboxNext');
+      var current = 0;
+
+      function showShot(index) {
+        if (!cards.length) return;
+        current = (index + cards.length) % cards.length;
+        var card = cards[current];
+        var src = card.getAttribute('data-src') || '';
+        var caption = card.getAttribute('data-caption') || '';
+        lbImg.src = src;
+        lbImg.alt = caption;
+        lbCaption.textContent = caption;
+        lbCounter.textContent = (current + 1) + ' / ' + cards.length;
+      }
+
+      function openLightbox(index) {
+        showShot(index);
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      cards.forEach(function (card, idx) {
+        card.addEventListener('click', function () {
+          openLightbox(idx);
+        });
+      });
+
+      if (lbClose) lbClose.addEventListener('click', closeLightbox);
+      if (lbPrev) lbPrev.addEventListener('click', function (e) { e.stopPropagation(); showShot(current - 1); });
+      if (lbNext) lbNext.addEventListener('click', function (e) { e.stopPropagation(); showShot(current + 1); });
+
+      if (lightbox) {
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox || !lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') showShot(current - 1);
+        else if (e.key === 'ArrowRight') showShot(current + 1);
+      });
+    })();
+  </script>
+</body>
+</html>
