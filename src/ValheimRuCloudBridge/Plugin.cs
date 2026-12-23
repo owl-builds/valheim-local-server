@@ -6,6 +6,7 @@ using System.Text;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using UnityEngine;
 
 namespace ValheimRuCloudBridge
 {
@@ -14,7 +15,10 @@ namespace ValheimRuCloudBridge
     {
         public const string PluginGuid = "com.owlbuilds.valheim.rucloudbridge";
         public const string PluginName = "ValheimRuCloudBridge";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.1.1";
+
+        private const string AaaTutorialKey = "AAA_HasSeenCraftingTutorial";
+        private const string UiReplacementsFileName = "ui_replacements_ru.json";
 
         private static ManualLogSource _log;
         private static Harmony _harmony;
@@ -33,6 +37,16 @@ namespace ValheimRuCloudBridge
 
             try
             {
+                // Гарантированно отключаем автозапуск spotlight-туториала AAA_Crafting
+                try
+                {
+                    PlayerPrefs.SetInt(AaaTutorialKey, 1);
+                }
+                catch (Exception ex)
+                {
+                    _log.LogWarning("PlayerPrefs tutorial flag skipped: " + ex.Message);
+                }
+
                 _addWordMethod = AccessTools.Method(typeof(Localization), "AddWord", new[] { typeof(string), typeof(string) });
 
                 MethodInfo setupLang = AccessTools.Method(typeof(Localization), nameof(Localization.SetupLanguage), new[] { typeof(string) });
@@ -50,13 +64,17 @@ namespace ValheimRuCloudBridge
                 TryHookJotunn();
                 TryHookExternalModLoaders();
 
+                UiPatcher.LoadReplacements(_log);
+                UiPatcher.Init(_harmony, _log);
+                BuildControlsPatcher.Init(_harmony, _log);
+
                 // Если локализация уже готова на момент Awake, применяем сразу
                 if (Localization.instance != null)
                 {
                     ApplyOverrides(Localization.instance, Localization.instance.GetSelectedLanguage(), "awake");
                 }
 
-                _log.LogInfo("ValheimRuCloudBridge 1.0.0 ready (config\\ru_overrides).");
+                _log.LogInfo("ValheimRuCloudBridge 1.1.1 ready (config\\ru_overrides).");
             }
             catch (Exception ex)
             {
@@ -73,6 +91,46 @@ namespace ValheimRuCloudBridge
             }
         }
 
+        internal static bool IsRussian()
+        {
+            try
+            {
+                Localization loc = Localization.instance;
+                if (loc == null)
+                {
+                    return false;
+                }
+
+                return string.Equals(loc.GetSelectedLanguage(), "Russian", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal static Type FindTypeAcrossAssemblies(string fullName)
+        {
+            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < assemblies.Length; i++)
+            {
+                try
+                {
+                    Type t = assemblies[i].GetType(fullName, false);
+                    if (t != null)
+                    {
+                        return t;
+                    }
+                }
+                catch
+                {
+                    // Пропускаем динамические/недоступные сборки
+                }
+            }
+
+            return null;
+        }
+
         private static void PostfixSetupLanguage(Localization __instance, string language, bool __result)
         {
             if (!__result)
@@ -87,6 +145,10 @@ namespace ValheimRuCloudBridge
         {
             TryHookJotunn();
             TryHookExternalModLoaders();
+            UiPatcher.TryHookModPatches(_harmony, _log);
+            UiPatcher.RefreshStaticModTables();
+            BuildControlsPatcher.TryHookModPatches(_harmony, _log);
+
             if (Localization.instance != null)
             {
                 ApplyOverrides(Localization.instance, Localization.instance.GetSelectedLanguage(), "FejdStartup.Start");
@@ -203,28 +265,6 @@ namespace ValheimRuCloudBridge
             }
         }
 
-        private static Type FindTypeAcrossAssemblies(string fullName)
-        {
-            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < assemblies.Length; i++)
-            {
-                try
-                {
-                    Type t = assemblies[i].GetType(fullName, false);
-                    if (t != null)
-                    {
-                        return t;
-                    }
-                }
-                catch
-                {
-                    // Пропускаем динамические/недоступные сборки
-                }
-            }
-
-            return null;
-        }
-
         private static void ApplyOverrides(Localization loc, string language, string reason)
         {
             if (_applying || loc == null)
@@ -246,6 +286,9 @@ namespace ValheimRuCloudBridge
             _applying = true;
             try
             {
+                UiPatcher.LoadReplacements(_log);
+                UiPatcher.RefreshStaticModTables();
+
                 string[] allFiles = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories);
                 Array.Sort(allFiles, StringComparer.OrdinalIgnoreCase);
 
@@ -255,6 +298,12 @@ namespace ValheimRuCloudBridge
                 for (int i = 0; i < allFiles.Length; i++)
                 {
                     string file = allFiles[i];
+                    if (string.Equals(Path.GetFileName(file), UiReplacementsFileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Словарь зашитых UI-строк применяется через UiPatcher, не в Localization.AddWord
+                        continue;
+                    }
+
                     string ext = Path.GetExtension(file);
                     bool isJson = string.Equals(ext, ".json", StringComparison.OrdinalIgnoreCase);
                     bool isYaml = string.Equals(ext, ".yml", StringComparison.OrdinalIgnoreCase)
