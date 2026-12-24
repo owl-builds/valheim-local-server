@@ -51,5 +51,6 @@
   "ModifierDeathPenalty": "",
   "ModifierResources": "",
   "ModifierRaids": "",
-  "ModifierPortals": ""
+  "ModifierPortals": "",
+  "MinPlayersForRaids": 2
 }

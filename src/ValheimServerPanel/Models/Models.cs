@@ -51,6 +51,7 @@ namespace ValheimServerPanel.Models
         public string ModifierResources { get; set; } = "";
         public string ModifierRaids { get; set; } = "";
         public string ModifierPortals { get; set; } = "";
+        public int MinPlayersForRaids { get; set; } = 2;
     }
 
     public sealed class BridgeEndpoint

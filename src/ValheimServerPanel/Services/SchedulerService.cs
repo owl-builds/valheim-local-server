@@ -74,6 +74,8 @@ namespace ValheimServerPanel.Services
         public string DiscordGuildId { get; set; } = "";
         public string DiscordControlPanelMessageId { get; set; } = "";
         public string DiscordControlPanelChannelId { get; set; } = "";
+        public string DiscordStatusMessageId { get; set; } = "";
+        public string DiscordStatusChannelId { get; set; } = "";
         public bool DiscordAutoStartWithServer { get; set; } = true;
         public bool DiscordBridgeEvents { get; set; } = false;
         public bool DiscordDailySummaryEnabled { get; set; } = true;
@@ -89,6 +91,8 @@ namespace ValheimServerPanel.Services
             DiscordGuildId = DiscordGuildId,
             DiscordControlPanelMessageId = DiscordControlPanelMessageId,
             DiscordControlPanelChannelId = DiscordControlPanelChannelId,
+            DiscordStatusMessageId = DiscordStatusMessageId,
+            DiscordStatusChannelId = DiscordStatusChannelId,
             DiscordAutoStartWithServer = DiscordAutoStartWithServer,
             DiscordBridgeEvents = DiscordBridgeEvents,
             DiscordDailySummaryEnabled = DiscordDailySummaryEnabled,

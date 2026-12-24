@@ -3465,14 +3465,14 @@ namespace ValheimServerPanel
                         ? $"{_lastNetDiag.ZeroTierIp}:{_manager.Config.Port}"
                         : _lastNetDiag.FriendAddress;
                     _notifier.NotifyServerStarted(_manager.Config.ServerName, _manager.Config.WorldName, addr);
-                    _discordBot.NotifyLifecycleEvent("server_started", $"Сервер {_manager.Config.ServerName} (мир {_manager.Config.WorldName}) запущен. Адрес: {addr}");
+                    _discordBot.NotifyLifecycleEvent("server_started", $"{_manager.Config.ServerName} (мир {_manager.Config.WorldName}). Адрес: {addr}");
                 }
                 else if (curState == ServerStateKind.Stopped &&
                          (_prevNotifiedState is ServerStateKind.Online or ServerStateKind.Stopping) &&
                          !snap.UnexpectedCrash)
                 {
                     _notifier.NotifyServerStopped(_manager.Config.ServerName, "Штатная остановка");
-                    _discordBot.NotifyLifecycleEvent("server_stopped", $"Сервер {_manager.Config.ServerName} штатно остановлен.");
+                    _discordBot.NotifyLifecycleEvent("server_stopped", $"{_manager.Config.ServerName} (штатно).");
                     _prevOnlinePlayerKeys.Clear();
                 }
                 _prevNotifiedState = curState;

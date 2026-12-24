@@ -164,6 +164,7 @@ namespace ValheimPanelBridge
 
         private static bool _baselineInitialized;
         private static bool _baselineBossKeysInitialized;
+        private static bool _needsBaselineResync;
         private static WorldCounts _baselineCounts = new WorldCounts();
         private static WorldCounts _currentCounts = new WorldCounts();
         private static readonly HashSet<string> BaselineBossKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -228,6 +229,10 @@ namespace ValheimPanelBridge
             if (_lastSecondTickUtc != DateTime.MinValue && (nowUtc - _lastSecondTickUtc).TotalSeconds < SecondTickIntervalSec)
                 return;
 
+            string liveWorld = GetLiveWorldNameSafe();
+            if (IsIgnoredWorld(liveWorld))
+                return;
+
             double dtSec = 0.0;
             if (_lastPlayerTickUtc != DateTime.MinValue)
             {
@@ -265,14 +270,19 @@ namespace ValheimPanelBridge
 
         public static Dictionary<string, object> GetTodaySnapshot()
         {
-            if (IsWorldReady())
+            string liveWorld = GetLiveWorldNameSafe();
+            bool ignored = IsIgnoredWorld(liveWorld);
+            if (!ignored && IsWorldReady())
             {
                 UpdatePlayersAndMetadata(0.0, DateTime.UtcNow);
                 UpdateDayTimeAndRaid();
                 ScanWorldSnapshot(force: false);
             }
 
-            SaveLiveState();
+            if (!ignored)
+            {
+                SaveLiveState();
+            }
 
             lock (Sync)
             {
@@ -282,6 +292,23 @@ namespace ValheimPanelBridge
 
         public static Dictionary<string, object> RolloverDay()
         {
+            string liveWorld = GetLiveWorldNameSafe();
+            if (IsIgnoredWorld(liveWorld))
+            {
+                lock (Sync)
+                {
+                    return new Dictionary<string, object>
+                    {
+                        { "ok", true },
+                        { "rolloverCompleted", false },
+                        { "ignoredWorld", liveWorld },
+                        { "summary", BuildSnapshotLocked(includeInternal: false) },
+                        { "nextLocalDate", _localDate },
+                        { "nextStartedAtLocalIso", _startedAtLocalIso }
+                    };
+                }
+            }
+
             bool worldReady = IsWorldReady();
             if (worldReady)
             {
@@ -363,9 +390,13 @@ namespace ValheimPanelBridge
         {
             if (!_initialized || string.IsNullOrEmpty(_liveFilePath)) return;
 
+            string liveWorld = GetLiveWorldNameSafe();
+            if (IsIgnoredWorld(liveWorld)) return;
+
             Dictionary<string, object> snapshot;
             lock (Sync)
             {
+                if (IsIgnoredWorld(_worldName)) return;
                 snapshot = BuildSnapshotLocked(includeInternal: true);
             }
 
@@ -380,6 +411,20 @@ namespace ValheimPanelBridge
             {
                 _logger?.LogWarning("[ValheimPanelBridge] [CHRONICLE] Не удалось сохранить chronicle_live.json: " + ex.Message);
             }
+        }
+
+        private static bool IsIgnoredWorld(string worldName)
+        {
+            return !string.IsNullOrEmpty(worldName) &&
+                   string.Equals(worldName.Trim(), "TestWorld", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string GetLiveWorldNameSafe()
+        {
+            var znet = ZNet.instance;
+            if (znet == null) return "";
+            try { return (znet.GetWorldName() ?? "").Trim(); }
+            catch { return ""; }
         }
 
         private static bool IsWorldReady()
@@ -427,7 +472,7 @@ namespace ValheimPanelBridge
 
         private static void OnZdoDestroyed(ZDO zdo)
         {
-            if (zdo == null) return;
+            if (zdo == null || IsIgnoredWorld(GetLiveWorldNameSafe())) return;
 
             int prefabHash;
             try { prefabHash = zdo.GetPrefab(); }
@@ -505,7 +550,53 @@ namespace ValheimPanelBridge
 
             lock (Sync)
             {
-                if (!string.IsNullOrEmpty(worldName)) _worldName = worldName;
+                if (!string.IsNullOrEmpty(worldName) && !IsIgnoredWorld(worldName))
+                {
+                    bool worldChanged = string.IsNullOrEmpty(_worldName) ||
+                                        !string.Equals(_worldName, worldName, StringComparison.OrdinalIgnoreCase);
+                    if (_needsBaselineResync || worldChanged)
+                    {
+                        string todayLocal = DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                        bool sameLocalDate = string.Equals(_localDate, todayLocal, StringComparison.Ordinal);
+
+                        if (!sameLocalDate)
+                        {
+                            _localDate = todayLocal;
+                            _startedAtLocalIso = DateTime.Now.ToString("o", CultureInfo.InvariantCulture);
+                            PlayersByName.Clear();
+                            ActivePlayerNames.Clear();
+                            _currentOnlineCount = 0;
+                            _peakOnlineCount = 0;
+                            _peakOnlineLocalTime = "";
+                            _raidsCount = 0;
+                            RaidsList.Clear();
+                            RaidKeys.Clear();
+                        }
+
+                        // Переснимаем чистую базовую точку нового/исправленного мира без ложных построек и старых могил
+                        string prevWorld = _worldName;
+                        _worldName = worldName;
+                        _gameDayStart = 0;
+                        _baselineInitialized = false;
+                        _baselineBossKeysInitialized = false;
+                        _baselineCounts = new WorldCounts();
+                        _currentCounts = new WorldCounts();
+                        BaselineBossKeys.Clear();
+                        NewBossesDefeated.Clear();
+                        NewBossKeys.Clear();
+                        NewBossKeySet.Clear();
+                        _totalDeaths = 0;
+                        DeathsByPlayer.Clear();
+                        SeenTombstoneUids.Clear();
+                        SeenTombstoneOrder.Clear();
+                        _initialWorldScanDone = false;
+                        _needsBaselineResync = true;
+
+                        _logger?.LogInfo("[ValheimPanelBridge] [CHRONICLE] Запланирован чистый baseline для мира '" +
+                                         worldName + "' (предыдущий: '" + prevWorld + "', сохранить онлайн дня: " +
+                                         (sameLocalDate ? "да" : "нет") + ").");
+                    }
+                }
                 if (!string.IsNullOrEmpty(serverName)) _serverName = serverName;
                 _maxPlayers = maxPlayers;
 
@@ -574,7 +665,7 @@ namespace ValheimPanelBridge
                     lock (Sync)
                     {
                         _gameDayCurrent = day;
-                        if (_gameDayStart <= 0 && day > 0)
+                        if ((_gameDayStart <= 0 || !_baselineInitialized) && day > 0)
                             _gameDayStart = day;
                         _isDay = isDay;
                         _isNight = isNight;
@@ -615,6 +706,9 @@ namespace ValheimPanelBridge
 
         private static void ScanWorldSnapshot(bool force)
         {
+            if (IsIgnoredWorld(GetLiveWorldNameSafe()))
+                return;
+
             DateTime nowUtc = DateTime.UtcNow;
             if (!force && _lastWorldScanUtc != DateTime.MinValue &&
                 (nowUtc - _lastWorldScanUtc).TotalSeconds < WorldScanMinThrottleSec)
@@ -659,9 +753,22 @@ namespace ValheimPanelBridge
                     if (!flagsMap.TryGetValue(prefabHash, out PrefabFlags flags) || flags == PrefabFlags.None)
                         continue;
 
-                    if ((flags & PrefabFlags.Piece) != 0) counts.BuiltPieces++;
-                    if ((flags & PrefabFlags.Container) != 0) counts.Containers++;
-                    if ((flags & PrefabFlags.Portal) != 0) counts.Portals++;
+                    // Считаем постройки, сундуки и порталы строго созданные игроками (ZDOVars.s_creator != 0)
+                    bool hasPlayerPieceFlags = (flags & (PrefabFlags.Piece | PrefabFlags.Container | PrefabFlags.Portal)) != 0;
+                    if (hasPlayerPieceFlags)
+                    {
+                        bool isPlayerCreated = false;
+                        try { isPlayerCreated = zdo.GetLong(ZDOVars.s_creator, 0L) != 0L; }
+                        catch { isPlayerCreated = false; }
+
+                        if (isPlayerCreated)
+                        {
+                            if ((flags & PrefabFlags.Piece) != 0) counts.BuiltPieces++;
+                            if ((flags & PrefabFlags.Container) != 0) counts.Containers++;
+                            if ((flags & PrefabFlags.Portal) != 0) counts.Portals++;
+                        }
+                    }
+
                     if ((flags & PrefabFlags.Ship) != 0) counts.Ships++;
                     if ((flags & PrefabFlags.Plant) != 0) counts.Plants++;
 
@@ -730,6 +837,9 @@ namespace ValheimPanelBridge
                 {
                     _baselineCounts = counts.Clone();
                     _baselineInitialized = true;
+                    _needsBaselineResync = false;
+                    if (_gameDayCurrent > 0 && _gameDayStart <= 0)
+                        _gameDayStart = _gameDayCurrent;
                 }
             }
         }
@@ -860,6 +970,7 @@ namespace ValheimPanelBridge
             {
                 _baselineInitialized = false;
                 _baselineBossKeysInitialized = false;
+                _needsBaselineResync = true;
                 _baselineCounts = new WorldCounts();
                 BaselineBossKeys.Clear();
             }
@@ -951,6 +1062,7 @@ namespace ValheimPanelBridge
             {
                 dict["baselineInitialized"] = _baselineInitialized;
                 dict["baselineBossKeysInitialized"] = _baselineBossKeysInitialized;
+                dict["needsBaselineResync"] = _needsBaselineResync;
                 dict["baselineBossKeys"] = new List<string>(BaselineBossKeys);
                 dict["seenTombstoneUids"] = new List<string>(SeenTombstoneOrder);
             }
@@ -1017,7 +1129,12 @@ namespace ValheimPanelBridge
 
                 _baselineCounts = ReadWorldCounts(root, "baselineCounts");
                 _currentCounts = ReadWorldCounts(root, "worldCounts");
-                _baselineInitialized = GetBool(root, "baselineInitialized", false) || _baselineCounts.TotalObjects > 0;
+                _needsBaselineResync = GetBool(root, "needsBaselineResync", false);
+                if (string.IsNullOrEmpty(_worldName) || IsIgnoredWorld(_worldName))
+                {
+                    _needsBaselineResync = true;
+                }
+                _baselineInitialized = !_needsBaselineResync && (GetBool(root, "baselineInitialized", false) || _baselineCounts.TotalObjects > 0);
 
                 BaselineBossKeys.Clear();
                 var baseBossesRaw = GetList(root, "baselineBossKeys");
@@ -1094,6 +1211,8 @@ namespace ValheimPanelBridge
         private static void AppendHistoryLine(Dictionary<string, object> summary)
         {
             if (string.IsNullOrEmpty(_historyFilePath) || summary == null) return;
+            if (summary.TryGetValue("worldName", out object wnObj) && IsIgnoredWorld(Convert.ToString(wnObj, CultureInfo.InvariantCulture)))
+                return;
 
             try
             {

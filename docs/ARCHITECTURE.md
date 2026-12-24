@@ -13,8 +13,8 @@
 | Бэкенды каталогов модов | Thunderstore + Hexium | Кэш категорий: `.cache\thunderstore_valheim_categories.json`, `.cache\hexium_valheim_categories.json` |
 | Профиль Gale | `ValheimServer` | `%APPDATA%\com.kesomannen.gale\valheim\profiles\valheim\profiles\ValheimServer` |
 | Мир (формат чанков 1.0) | `worlds_local\<WorldName>\` | `_main.<N>.fwl2`, `_main.<N>.db2`, `_main.<N>.chunks`, `_main.<N>.ok`, `*.chunk` |
-| Панель управления | `ValheimServerPanel.exe` | `.NET 8.0-windows` (`WPF + WinForms`), один файл в корне (`v2.3.0`) |
-| Серверный плагин-мост | `ValheimPanelBridge 1.4.0` | `.NET Framework 4.7.2`, `LangVersion 7.3`, GUID `com.valheimservertools.panelbridge` |
+| Панель управления | `ValheimServerPanel.exe` | `.NET 8.0-windows` (`WPF + WinForms`), один файл в корне (`v2.3.1`) |
+| Серверный плагин-мост | `ValheimPanelBridge 1.4.2` | `.NET Framework 4.7.2`, `LangVersion 7.3`, GUID `com.valheimservertools.panelbridge` |
 | Сеть | ZeroTier + LAN, строго без `-crossplay` | Игровой UDP `2456`, Steam query UDP `2457` (правила брандмауэра UDP `2456-2458`) |
 
 Примечание по `sync_mods.ps1`: `data.sqlite3` читается через системную `winsqlite3.dll` с фолбэк-снапшотом при блокировке открытым Gale. Для `config\*.cfg` сохраняются более свежие локальные правки из GUI-редактора.
@@ -53,6 +53,7 @@
 | `ModifierResources` | `string` | `""` |
 | `ModifierRaids` | `string` | `""` |
 | `ModifierPortals` | `string` | `""` |
+| `MinPlayersForRaids` | `int` | `2` (минимум живых игроков онлайн для запуска нового случайного рейда) |
 
 ### `logs\last_sync_report.json`
 
@@ -85,7 +86,7 @@
 - `configFileName`: `string`
 - `isInternalBridge`: `bool`
 
-## 3. HTTP-контракт `ValheimPanelBridge` v1.4.0
+## 3. HTTP-контракт `ValheimPanelBridge` v1.4.2
 
 - Адрес: строго `127.0.0.1:24590` (при занятости порта падает на `0`, фактический порт пишется в файл эндпоинта).
 - Транспорт: `TcpListener` HTTP/1.1 без `http.sys` / URLACL.
@@ -167,3 +168,7 @@
     - **`ValheimPanelBridge v1.4.0`:** удалена пересылка свободного игрового чата (`ChatBridgeService.cs`, хук `ZRoutedRpc.RouteRPC`, `/chat/events`, `/chat/send`). Добавлен `ChronicleTrackerService.cs` (отслеживание онлайна/пика игроков, игровых дней через `EnvMan`, дельты построек/сундуков/порталов/кораблей/посадок через `ZDOMan.m_objectsByID`, рейдов через `RandEventSystem`, надгробий `Player_tombstone` через `ZDOVars.s_ownerName` и `m_onZDODestroyed`, новых боссов `defeated_*` через `ZoneSystem.GetGlobalKeys()`) и маршруты `GET /chronicle/today`, `POST /chronicle/rollover`.
     - **Discord Interactions API v10 (0 внешних NuGet):** `GatewayIntents = 1` (только `GUILDS`, без `Message Content Intent`), приглашение с `scope=bot%20applications.commands&permissions=84992`, регистрация 5 Slash-команд (`/онлайн`, `/статус`, `/день`, `/итоги`, `/вход` с латинским фолбэком при 4xx), закрепляемая карточка "Пульт сервера Valheim" с 5 кнопками (`PATCH` существующего сообщения без дублей), ответы строго Ephemeral (`type = 4`, `flags = 64`), автоматическая постоянная Embed-летопись дня в `05:00` с пропуском пустых суток и защитой от дублей (`DiscordLastSummaryDate`).
     - **UI, проверки и релиз:** переработана вкладка «Уведомления и Discord» (`ScrollNotifications`, 4 кнопки в одну строку, 0 скролла, 5-шаговая инструкция по настройке прав `@everyone`), добавлены `NotificationsNoScrl`, `DiscordSlashCheck`, `DiscordPanelCheck`, `DiscordEphemeralCheck`, `DiscordChronicleCheck` в `--self-test`, `9/9 PASS` на живом Valheim `1.0.32`, `ProblemsCount: 0`, `BindingErrors: 0`, дистрибутив `release\ValheimServerTools-v2.3\`, локальный git-тег `v2.3.0`.
+11. **Пакет фиксов сессии (23.12 v2, `ValheimRuCloudBridge v1.3.0`, `ValheimPanelBridge v1.4.2`):**
+    - **`ValheimPanelBridge v1.4.2`:** добавлен `RaidGuardService.cs` (блокировка запуска новых случайных рейдов через `RandEventSystem.StartRandomEvent` / `SetRandomEvent`, если живых игроков онлайн меньше `MinPlayersForRaids` из `server_config.json`, по умолчанию `2`; ручные админ-рейды не блокируются).
+    - **`ValheimRuCloudBridge v1.3.0`:** добавлены `ExtraSnapsFixPatch.cs` (фикс NRE в `SnapManually` для `Sign`, перебор `[`/`]` в EN и RU раскладке `Х`/`Ъ`, золотые уведомления в центре экрана, шаг сетки `1 м`/`0.5 м`), `MapTableRecipeSharePatch.cs` (ручной merge/чтение открытых материалов, рецептов и станций через отдельный ZDO-ключ `vrcb_shared_known_v1` на столе картографа). В `BuildControlsPatcher.cs`: `Build Camera` спуск перенесён на `C`, `Shift + V` не переключает `AutoPickup`, в режиме стройки `H` не дёргает `HipLantern`. В `UiPatcher.cs`: чистые `KeyHints` без дублей и переносов, пересчёт высоты `PickupBlockedHud`, перевод `Search...` -> `Поиск...`, расширение `AzuHoverStats` и перевод улья/суффиксов времени, перехват захардкоженных описаний `AdvancedTerrainModifiers`, компактное окно `XPortalNetworks`.
+    - **Конфиги и портал:** `SleepSkip` (`Percent of players = 100`, `Vote Timeout = 0`), `Seasons` (`15` дней на сезон / `60` дней в году), `ZenRedecorate` (`H`), `XPortalNetworks` (`DefaultPrivatePortal = false`), обновлены `site/data/guides.json`, `site/hotkeys/index.html`, `site/data/changelog.json` и `FALLBACK_DATA` в `site/changelog/index.html`.

@@ -198,7 +198,7 @@ if ($RebuildIcon -or -not (Test-Path -LiteralPath $iconPath)) {
 
 # 4. Сборка серверного плагина-моста ValheimPanelBridge.dll
 Write-Host ''
-Write-Host '[1/2] Сборка ValheimPanelBridge.dll...' -ForegroundColor Cyan
+Write-Host '[1/4] Сборка ValheimPanelBridge.dll...' -ForegroundColor Cyan
 $bridgeProj = Join-Path $root 'src\ValheimPanelBridge\ValheimPanelBridge.csproj'
 & dotnet build $bridgeProj -c Release -v minimal "-p:ValheimManagedDir=$managedDir" "-p:BepInExCoreDir=$bepCoreDir"
 if ($LASTEXITCODE -ne 0) {
@@ -216,9 +216,39 @@ Copy-Item -LiteralPath $builtBridgeDll -Destination $bridgeTargetDll -Force
 $bInfo = Get-Item -LiteralPath $bridgeTargetDll
 Write-Host ("[OK]   Установлен мост: {0} ({1:N0} байт)" -f $bridgeTargetDll, $bInfo.Length) -ForegroundColor Green
 
+# 4.1 Сборка клиентского прелоадера ValheimLocalPrefsPatcher.dll
+Write-Host ''
+Write-Host '[2/4] Сборка ValheimLocalPrefsPatcher.dll...' -ForegroundColor Cyan
+$localPrefsProj = Join-Path $root 'src\ValheimLocalPrefsPatcher\ValheimLocalPrefsPatcher.csproj'
+if (Test-Path -LiteralPath $localPrefsProj) {
+    & dotnet build $localPrefsProj -c Release -v minimal "-p:ValheimManagedDir=$managedDir" "-p:BepInExCoreDir=$bepCoreDir"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[ERROR] Ошибка сборки ValheimLocalPrefsPatcher.dll' -ForegroundColor Red
+        exit 1
+    }
+    $builtPatcherDll = Join-Path $root 'src\ValheimLocalPrefsPatcher\bin\Release\ValheimLocalPrefsPatcher.dll'
+    $pInfo = Get-Item -LiteralPath $builtPatcherDll
+    Write-Host ("[OK]   Собран прелоадер: {0} ({1:N0} байт)" -f $builtPatcherDll, $pInfo.Length) -ForegroundColor Green
+}
+
+# 4.2 Сборка плагина ValheimRuCloudBridge.dll (включает встроенный ValheimLocalPrefsPatcher.dll)
+Write-Host ''
+Write-Host '[3/4] Сборка ValheimRuCloudBridge.dll...' -ForegroundColor Cyan
+$ruCloudProj = Join-Path $root 'src\ValheimRuCloudBridge\ValheimRuCloudBridge.csproj'
+if (Test-Path -LiteralPath $ruCloudProj) {
+    & dotnet build $ruCloudProj -c Release -v minimal "-p:ValheimManagedDir=$managedDir" "-p:BepInExCoreDir=$bepCoreDir"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[ERROR] Ошибка сборки ValheimRuCloudBridge.dll' -ForegroundColor Red
+        exit 1
+    }
+    $builtRuCloudDll = Join-Path $root 'src\ValheimRuCloudBridge\bin\Release\ValheimRuCloudBridge.dll'
+    $rInfo = Get-Item -LiteralPath $builtRuCloudDll
+    Write-Host ("[OK]   Собран RuCloudBridge: {0} ({1:N0} байт)" -f $builtRuCloudDll, $rInfo.Length) -ForegroundColor Green
+}
+
 # 5. Сборка и публикация ValheimServerPanel.exe (WPF .NET 8, один .exe в корне)
 Write-Host ''
-Write-Host '[2/2] Сборка ValheimServerPanel.exe...' -ForegroundColor Cyan
+Write-Host '[4/4] Сборка ValheimServerPanel.exe...' -ForegroundColor Cyan
 $panelProj = Join-Path $root 'src\ValheimServerPanel\ValheimServerPanel.csproj'
 $publishTemp = Join-Path $root 'src\ValheimServerPanel\bin\PublishSingle'
 if (Test-Path -LiteralPath $publishTemp) {

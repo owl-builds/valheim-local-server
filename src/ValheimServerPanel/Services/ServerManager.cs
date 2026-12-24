@@ -357,6 +357,7 @@ namespace ValheimServerPanel.Services
             if (cfg.ForceClientOnlyMods == null) cfg.ForceClientOnlyMods = new List<string>();
             if (cfg.RamBudgetGb < 2.0) cfg.RamBudgetGb = 6.0;
             if (cfg.SaveIntervalMinutes <= 0) cfg.SaveIntervalMinutes = 30;
+            if (cfg.MinPlayersForRaids < 0) cfg.MinPlayersForRaids = 2;
             if (string.IsNullOrWhiteSpace(cfg.CpuThreadMode)) cfg.CpuThreadMode = "auto";
             if (string.IsNullOrWhiteSpace(cfg.ProcessPriority)) cfg.ProcessPriority = "AboveNormal";
         }

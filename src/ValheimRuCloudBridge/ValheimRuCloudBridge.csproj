@@ -52,6 +52,10 @@
       <HintPath>$(ValheimManagedDir)\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(ValheimManagedDir)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>$(ValheimManagedDir)\Unity.TextMeshPro.dll</HintPath>
       <Private>false</Private>
@@ -76,5 +80,11 @@
       <HintPath>$(BepInExCoreDir)\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('..\ValheimLocalPrefsPatcher\bin\Release\ValheimLocalPrefsPatcher.dll')">
+    <EmbeddedResource Include="..\ValheimLocalPrefsPatcher\bin\Release\ValheimLocalPrefsPatcher.dll">
+      <LogicalName>ValheimLocalPrefsPatcher.dll</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
 </Project>

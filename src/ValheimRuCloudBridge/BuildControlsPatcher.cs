@@ -25,16 +25,17 @@ namespace ValheimRuCloudBridge
         private static bool _gizmoPatched;
         private static bool _extraSnapsKeyTextPatched;
         private static bool _buildCameraPatched;
+        private static bool _hipLanternPatched;
+        private static FieldInfo _zenRedecorateHoldKeyField;
 
-        // Кэшированные члены ComfyGizmo
+        // Кэшированные члены ComfyGizmo и Build Camera
         private static PropertyInfo _gizmoResetKeyProp;
         private static PropertyInfo _gizmoIgnoreTerrainOpProp;
         private static PropertyInfo _gizmoIsTerrainOpProp;
         private static PropertyInfo _gizmoIsIgnoredProp;
         private static MethodInfo _gizmoHideMethod;
-
-        // Временная метка последней прокрутки колеса при зажатом LeftControl (Build Camera)
-        private static float _lastCtrlScrollTime = -10f;
+        private static MethodInfo _buildCameraInBuildModeMethod;
+        private static FieldInfo _characterTakeInputDelayField;
 
         public static void Init(Harmony harmony, ManualLogSource log)
         {
@@ -59,6 +60,125 @@ namespace ValheimRuCloudBridge
             HookComfyGizmo(harmony);
             HookExtraSnapsKeyText(harmony);
             HookBuildCamera(harmony);
+            HookHipLantern(harmony);
+            HookZenRedecorate();
+        }
+
+        private static void HookHipLantern(Harmony harmony)
+        {
+            if (_hipLanternPatched)
+            {
+                return;
+            }
+
+            try
+            {
+                Type patchType = Plugin.FindTypeAcrossAssemblies("HipLantern.LanternItem+Player_Update_ToggleLanternModes");
+                if (patchType == null)
+                {
+                    return;
+                }
+
+                MethodInfo postfix = patchType.GetMethod(
+                    "Postfix",
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static,
+                    null,
+                    new[] { typeof(Player) },
+                    null);
+                if (postfix != null)
+                {
+                    harmony.Patch(postfix, prefix: new HarmonyMethod(typeof(BuildControlsPatcher), nameof(PrefixHipLanternToggle)));
+                    _hipLanternPatched = true;
+                    if (_log != null)
+                    {
+                        _log.LogInfo("Hooked HipLantern H-key guard during build mode (ZenRedecorate H priority).");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (_log != null)
+                {
+                    _log.LogWarning("BuildControlsPatcher HipLantern hook skipped: " + ex.Message);
+                }
+            }
+        }
+
+        private static void HookZenRedecorate()
+        {
+            if (_zenRedecorateHoldKeyField != null)
+            {
+                return;
+            }
+
+            try
+            {
+                Type cfgType = Plugin.FindTypeAcrossAssemblies("ZenRedecorate.Configs");
+                if (cfgType == null)
+                {
+                    return;
+                }
+
+                _zenRedecorateHoldKeyField = cfgType.GetField("InputHoldKey", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            }
+            catch (Exception ex)
+            {
+                if (_log != null)
+                {
+                    _log.LogWarning("BuildControlsPatcher ZenRedecorate lookup skipped: " + ex.Message);
+                }
+            }
+        }
+
+        public static string GetZenRedecorateHoldKeyLabel()
+        {
+            try
+            {
+                if (_zenRedecorateHoldKeyField == null)
+                {
+                    HookZenRedecorate();
+                }
+
+                if (_zenRedecorateHoldKeyField != null)
+                {
+                    object entryObj = _zenRedecorateHoldKeyField.GetValue(null);
+                    ConfigEntry<KeyCode> entry = entryObj as ConfigEntry<KeyCode>;
+                    if (entry != null && entry.Value != KeyCode.None)
+                    {
+                        return FormatShortKeyName(entry.Value.ToString());
+                    }
+                }
+            }
+            catch
+            {
+                // Возвращаем актуальную клавишу по умолчанию
+            }
+
+            return "H";
+        }
+
+        public static string FormatShortKeyName(string raw)
+        {
+            if (string.IsNullOrEmpty(raw))
+            {
+                return raw;
+            }
+
+            switch (raw)
+            {
+                case "LeftBracket": return "[";
+                case "RightBracket": return "]";
+                case "LeftShift": return "Shift";
+                case "RightShift": return "RShift";
+                case "LeftControl": return "Ctrl";
+                case "RightControl": return "RCtrl";
+                case "LeftAlt": return "Alt";
+                case "RightAlt": return "RAlt";
+                case "BackQuote": return "~";
+                case "PageUp": return "PgUp";
+                case "PageDown": return "PgDn";
+                default: return raw;
+            }
         }
 
         private static void TryHookCorePatches(Harmony harmony)
@@ -204,6 +324,13 @@ namespace ValheimRuCloudBridge
                     return;
                 }
 
+                _buildCameraInBuildModeMethod = utilsType.GetMethod(
+                    "InBuildMode",
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static,
+                    null,
+                    Type.EmptyTypes,
+                    null);
+
                 MethodInfo getMove = utilsType.GetMethod(
                     "GetMovementInput",
                     BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static,
@@ -216,7 +343,7 @@ namespace ValheimRuCloudBridge
                     _buildCameraPatched = true;
                     if (_log != null)
                     {
-                        _log.LogInfo("Hooked Build Camera Ctrl+Scroll descent guard.");
+                        _log.LogInfo("Hooked Build Camera descent redirect (C instead of LeftControl).");
                     }
                 }
             }
@@ -331,36 +458,61 @@ namespace ValheimRuCloudBridge
             return !hasModifiers;
         }
 
-        // Postfix: при зажатых модификаторах сброса угла (LeftShift + V) в режиме стройки не переключаем ванильный AutoPickup
+        // Postfix:
+        // 1) Баг №19: при зажатом Shift не переключаем ванильный AutoPickup (V), чтобы Shift+V чисто сбрасывал наклон Gizmo.
+        // 2) Баг №15: внутри активной Build Camera не переключаем ToggleWalk (C), т.к. C используется для спуска камеры.
         private static void PostfixZInputGetButtonDown(string name, ref bool __result)
         {
-            if (!__result || !string.Equals(name, "AutoPickup", StringComparison.Ordinal))
+            if (!__result)
             {
                 return;
             }
 
-            Player player = Player.m_localPlayer;
-            if (player == null || !player.InPlaceMode() || Hud.IsPieceSelectionVisible())
+            if (string.Equals(name, "AutoPickup", StringComparison.Ordinal))
             {
+                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                {
+                    __result = false;
+                }
                 return;
             }
 
-            KeyboardShortcut shortcut;
-            if (!TryGetGizmoResetShortcut(out shortcut))
-            {
-                return;
-            }
-
-            if (shortcut.MainKey == KeyCode.None || !Input.GetKeyDown(shortcut.MainKey))
-            {
-                return;
-            }
-
-            bool hasModifiers;
-            if (AreModifiersHeld(shortcut, out hasModifiers) && hasModifiers)
+            if (string.Equals(name, "ToggleWalk", StringComparison.Ordinal) && IsInBuildCamera())
             {
                 __result = false;
             }
+        }
+
+        private static bool IsInBuildCamera()
+        {
+            try
+            {
+                if (_buildCameraInBuildModeMethod != null)
+                {
+                    return (bool)_buildCameraInBuildModeMethod.Invoke(null, null);
+                }
+            }
+            catch
+            {
+                // Безопасно считаем, что камера стройки не активна
+            }
+            return false;
+        }
+
+        // Prefix: в режиме стройки (молоток в руках) клавиша H отдаётся ZenRedecorate, не дёргая фонарь (Alt+H тепло остаётся рабочим)
+        private static bool PrefixHipLanternToggle(Player __instance)
+        {
+            if (__instance == null || __instance != Player.m_localPlayer || !__instance.InPlaceMode())
+            {
+                return true;
+            }
+
+            if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         // Prefix: полностью прячем кольца Gizmo и пропускаем перехват колеса/клавиш на префабах TerrainOp и игнорируемых деталях
@@ -394,47 +546,41 @@ namespace ValheimRuCloudBridge
                 return;
             }
 
-            switch (__result)
-            {
-                case "LeftBracket": __result = "["; break;
-                case "RightBracket": __result = "]"; break;
-                case "LeftShift": __result = "Shift"; break;
-                case "RightShift": __result = "RShift"; break;
-                case "LeftControl": __result = "Ctrl"; break;
-                case "RightControl": __result = "RCtrl"; break;
-                case "LeftAlt": __result = "Alt"; break;
-                case "RightAlt": __result = "RAlt"; break;
-                case "BackQuote": __result = "~"; break;
-                case "PageUp": __result = "PgUp"; break;
-                case "PageDown": __result = "PgDn"; break;
-            }
+            __result = FormatShortKeyName(__result);
         }
 
-        // Postfix: при вращении детали по оси X (LeftControl + Колесо) в Build Camera не опускаем камеру вниз
+        // Postfix (Баг №15): внутри Build Camera спуск камеры перенесён с LeftControl на C (Ctrl/Alt свободно крутят Gizmo)
         private static void PostfixBuildCameraMovement(ref Vector3 __result)
         {
-            Player player = Player.m_localPlayer;
-            if (player == null || !player.InPlaceMode() || Hud.IsPieceSelectionVisible())
+            __result.y = 0f;
+
+            if (_characterTakeInputDelayField == null)
             {
-                return;
+                _characterTakeInputDelayField = AccessTools.Field(typeof(Character), "takeInputDelay");
+            }
+            float takeInputDelay = _characterTakeInputDelayField != null ? (float)_characterTakeInputDelayField.GetValue(null) : 0f;
+
+            bool jumpHeld = (ZInput.GetButton("Jump") || ZInput.GetButton("JoyJump"))
+                && takeInputDelay <= 0f
+                && !Hud.IsPieceSelectionVisible();
+            if (jumpHeld)
+            {
+                __result.y += 1f;
             }
 
-            bool ctrlHeld = Input.GetKey(KeyCode.LeftControl);
-            if (!ctrlHeld)
-            {
-                return;
-            }
+            bool textUiOpen = Hud.IsPieceSelectionVisible()
+                || (Chat.instance != null && Chat.instance.IsChatDialogWindowVisible())
+                || Console.IsVisible()
+                || Menu.IsVisible()
+                || TextInput.IsVisible()
+                || StoreGui.IsVisible()
+                || InventoryGui.IsVisible();
 
-            float scrollRaw = Input.mouseScrollDelta.y;
-            float scrollZ = ZInput.GetMouseScrollWheel();
-            if (Mathf.Abs(scrollRaw) > 0.001f || Mathf.Abs(scrollZ) > 0.001f)
+            bool descendHeld = (!textUiOpen && Input.GetKey(KeyCode.C))
+                || ZInput.GetButtonPressedTimer("JoyCrouch") > 0.33f;
+            if (descendHeld)
             {
-                _lastCtrlScrollTime = Time.unscaledTime;
-            }
-
-            if (Time.unscaledTime - _lastCtrlScrollTime < CtrlScrollBlockWindowSec && __result.y < 0f)
-            {
-                __result.y = 0f;
+                __result.y -= 1f;
             }
         }
     }

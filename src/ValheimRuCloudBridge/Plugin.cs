@@ -8,14 +8,18 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
+
 namespace ValheimRuCloudBridge
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
+    [BepInDependency("randyknapp.mods.minimalstatuseffects", BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string PluginGuid = "com.owlbuilds.valheim.rucloudbridge";
         public const string PluginName = "ValheimRuCloudBridge";
-        public const string PluginVersion = "1.1.1";
+        public const string PluginVersion = "1.4.0";
 
         private const string AaaTutorialKey = "AAA_HasSeenCraftingTutorial";
         private const string UiReplacementsFileName = "ui_replacements_ru.json";
@@ -67,6 +71,14 @@ namespace ValheimRuCloudBridge
                 UiPatcher.LoadReplacements(_log);
                 UiPatcher.Init(_harmony, _log);
                 BuildControlsPatcher.Init(_harmony, _log);
+                ChestSnapPatch.Init(_harmony, _log);
+                ExtraSnapsFixPatch.Init(_harmony, _log);
+                MapTableRecipeSharePatch.Init(_harmony, _log);
+                VneiKnownPatch.Init(_harmony, _log);
+                DeathLoadoutGuardPatch.Init(_harmony, _log);
+                ZenRedecorateStaminaPatch.Init(_harmony, _log);
+                SailingCompatPatch.Init(_harmony, _log);
+                LocalPrefsService.Init(Config, _harmony, _log);
 
                 // Если локализация уже готова на момент Awake, применяем сразу
                 if (Localization.instance != null)
@@ -74,7 +86,7 @@ namespace ValheimRuCloudBridge
                     ApplyOverrides(Localization.instance, Localization.instance.GetSelectedLanguage(), "awake");
                 }
 
-                _log.LogInfo("ValheimRuCloudBridge 1.1.1 ready (config\\ru_overrides).");
+                _log.LogInfo("ValheimRuCloudBridge 1.4.0 ready (config\\ru_overrides).");
             }
             catch (Exception ex)
             {
@@ -148,6 +160,13 @@ namespace ValheimRuCloudBridge
             UiPatcher.TryHookModPatches(_harmony, _log);
             UiPatcher.RefreshStaticModTables();
             BuildControlsPatcher.TryHookModPatches(_harmony, _log);
+            ExtraSnapsFixPatch.Init(_harmony, _log);
+            MapTableRecipeSharePatch.Init(_harmony, _log);
+            VneiKnownPatch.Init(_harmony, _log);
+            DeathLoadoutGuardPatch.TryHookModPatches(_harmony, _log);
+            ZenRedecorateStaminaPatch.Init(_harmony, _log);
+            SailingCompatPatch.Init(_harmony, _log);
+            LocalPrefsService.EnsureMinimalStatusUnpatched();
 
             if (Localization.instance != null)
             {
@@ -288,6 +307,7 @@ namespace ValheimRuCloudBridge
             {
                 UiPatcher.LoadReplacements(_log);
                 UiPatcher.RefreshStaticModTables();
+                SailingCompatPatch.ApplyLocalization(loc);
 
                 string[] allFiles = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories);
                 Array.Sort(allFiles, StringComparer.OrdinalIgnoreCase);

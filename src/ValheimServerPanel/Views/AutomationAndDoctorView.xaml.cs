@@ -38,6 +38,8 @@ namespace ValheimServerPanel.Views
         private string _discordGuildId = "";
         private string _discordControlPanelMessageId = "";
         private string _discordControlPanelChannelId = "";
+        private string _discordStatusMessageId = "";
+        private string _discordStatusChannelId = "";
         private string _discordLastSummaryDate = "";
         private readonly List<DiscordTextChannelItem> _discordChannels = new();
 
@@ -281,6 +283,8 @@ namespace ValheimServerPanel.Views
             _discordGuildId = (bot.DiscordGuildId ?? "").Trim();
             _discordControlPanelMessageId = (bot.DiscordControlPanelMessageId ?? "").Trim();
             _discordControlPanelChannelId = (bot.DiscordControlPanelChannelId ?? "").Trim();
+            _discordStatusMessageId = (bot.DiscordStatusMessageId ?? "").Trim();
+            _discordStatusChannelId = (bot.DiscordStatusChannelId ?? "").Trim();
             _discordLastSummaryDate = (bot.DiscordLastSummaryDate ?? "").Trim();
             CmbDiscordChannels.SelectedItem = null;
             CmbDiscordChannels.Text = _selectedDiscordChannelId;
@@ -373,6 +377,8 @@ namespace ValheimServerPanel.Views
                     DiscordGuildId = _discordGuildId,
                     DiscordControlPanelMessageId = _discordControlPanelMessageId,
                     DiscordControlPanelChannelId = _discordControlPanelChannelId,
+                    DiscordStatusMessageId = _discordStatusMessageId,
+                    DiscordStatusChannelId = _discordStatusChannelId,
                     DiscordAutoStartWithServer = ChkDiscordAutoStart.IsChecked == true,
                     DiscordBridgeEvents = ChkDiscordBridgeEvents.IsChecked == true,
                     DiscordDailySummaryEnabled = ChkDiscordDailySummary.IsChecked == true,

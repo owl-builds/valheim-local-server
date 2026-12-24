@@ -82,7 +82,8 @@ namespace ValheimServerPanel.Services
         private CancellationTokenSource? _runCts;
         private Task? _gatewayTask;
         private Task? _workerTask;
-        private Channel<string>? _outboundQueue;
+        private readonly record struct OutboundMessage(string Text, bool IsStatus);
+        private Channel<OutboundMessage>? _outboundQueue;
 
         private Func<BridgeClient?>? _getBridgeClient;
         private Func<BridgeStatusResponse?>? _getLatestStatus;
@@ -253,7 +254,7 @@ namespace ValheimServerPanel.Services
                         color = AccentGoldColor,
                         footer = new
                         {
-                            text = "ValheimServerTools v2.3 · Личные исчезающие ответы"
+                            text = "ValheimServerTools v2.3.1 · Личные исчезающие ответы"
                         }
                     }
                 },
@@ -492,7 +493,7 @@ namespace ValheimServerPanel.Services
 
             string footerText = isPreview
                 ? "Предпросмотр текущих суток (счётчики не сброшены)"
-                : "ValheimServerTools v2.3 · Ежедневная летопись";
+                : "ValheimServerTools v2.3.1 · Ежедневная летопись";
 
             return new
             {
@@ -1006,7 +1007,7 @@ namespace ValheimServerPanel.Services
             if (!IsValidSnowflake(cleanChannelId))
                 return (false, "Выберите текстовый чат из списка или укажите числовой ID канала.");
 
-            const string testText = "Тестовое сообщение от Valheim Server Panel v2.3: связь с каналом Discord настроена.";
+            const string testText = "Тестовое сообщение от Valheim Server Panel v2.3.1: связь с каналом Discord настроена.";
             try
             {
                 string json = JsonSerializer.Serialize(new { content = testText });
@@ -1065,7 +1066,7 @@ namespace ValheimServerPanel.Services
                 }
 
                 var cts = new CancellationTokenSource();
-                var queue = Channel.CreateBounded<string>(new BoundedChannelOptions(120)
+                var queue = Channel.CreateBounded<OutboundMessage>(new BoundedChannelOptions(120)
                 {
                     FullMode = BoundedChannelFullMode.DropOldest,
                     SingleReader = true,
@@ -1152,7 +1153,7 @@ namespace ValheimServerPanel.Services
         {
             if (_disposed) return;
 
-            Channel<string>? queue;
+            Channel<OutboundMessage>? queue;
             lock (_stateLock)
             {
                 if (!_isRunning || !_config.DiscordBotEnabled || !_config.DiscordBridgeEvents)
@@ -1162,19 +1163,21 @@ namespace ValheimServerPanel.Services
 
             if (queue == null) return;
             string cleanText = (text ?? "").Trim();
+            string stamp = DateTime.Now.ToString("HH:mm:ss");
+            bool isStatus = kind is "server_started" or "server_stopped";
             string message = kind switch
             {
                 "server_started" => string.IsNullOrEmpty(cleanText)
-                    ? "Сервер Valheim запущен и готов к подключению."
-                    : $"Сервер запущен: {NeutralizeMentions(cleanText)}",
+                    ? $"Сервер запущен: Valheim (обновлено {stamp})"
+                    : $"Сервер запущен: {NeutralizeMentions(cleanText)} (обновлено {stamp})",
                 "server_stopped" => string.IsNullOrEmpty(cleanText)
-                    ? "Сервер Valheim остановлен."
-                    : $"Сервер остановлен: {NeutralizeMentions(cleanText)}",
+                    ? $"Сервер остановлен: Valheim (штатно). (обновлено {stamp})"
+                    : $"Сервер остановлен: {NeutralizeMentions(cleanText)} (обновлено {stamp})",
                 _ => NeutralizeMentions(cleanText)
             };
 
             if (!string.IsNullOrWhiteSpace(message))
-                queue.Writer.TryWrite(message);
+                queue.Writer.TryWrite(new OutboundMessage(message, isStatus));
         }
 
         private async Task StopCoreAsync()
@@ -1182,7 +1185,7 @@ namespace ValheimServerPanel.Services
             CancellationTokenSource? cts = _runCts;
             Task? gw = _gatewayTask;
             Task? wk = _workerTask;
-            Channel<string>? queue = _outboundQueue;
+            Channel<OutboundMessage>? queue = _outboundQueue;
 
             _runCts = null;
             _gatewayTask = null;
@@ -1859,20 +1862,37 @@ namespace ValheimServerPanel.Services
 
         private async Task RunOutboundSenderLoopAsync(
             DiscordBotConfig cfg,
-            ChannelReader<string> reader,
+            ChannelReader<OutboundMessage> reader,
             CancellationToken ct)
         {
             try
             {
-                await foreach (string rawText in reader.ReadAllAsync(ct).ConfigureAwait(false))
+                await foreach (OutboundMessage item in reader.ReadAllAsync(ct).ConfigureAwait(false))
                 {
+                    string rawText = item.Text ?? "";
                     string text = rawText.Length > 1950 ? rawText[..1950] : rawText;
                     if (string.IsNullOrWhiteSpace(text))
                         continue;
 
                     string payload = JsonSerializer.Serialize(new { content = text });
-                    await SendPayloadToDiscordWithRateLimitAsync(cfg.DiscordBotTokenProtected, cfg.DiscordChannelId, payload, ct)
-                        .ConfigureAwait(false);
+                    if (item.IsStatus)
+                    {
+                        await UpsertStatusMessageToDiscordWithRateLimitAsync(
+                                cfg.DiscordBotTokenProtected,
+                                cfg.DiscordChannelId,
+                                payload,
+                                ct)
+                            .ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await SendPayloadToDiscordWithRateLimitAsync(
+                                cfg.DiscordBotTokenProtected,
+                                cfg.DiscordChannelId,
+                                payload,
+                                ct)
+                            .ConfigureAwait(false);
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -2183,6 +2203,160 @@ namespace ValheimServerPanel.Services
                 WorldName = srvCfg.WorldName ?? "",
                 ServerName = srvCfg.ServerName ?? ""
             };
+        }
+
+        private async Task<bool> UpsertStatusMessageToDiscordWithRateLimitAsync(
+            string token,
+            string channelId,
+            string jsonPayload,
+            CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(token) || !IsValidSnowflake(channelId))
+                return false;
+
+            string prevMsgId;
+            string prevChId;
+            lock (_stateLock)
+            {
+                prevMsgId = (_config.DiscordStatusMessageId ?? "").Trim();
+                prevChId = (_config.DiscordStatusChannelId ?? "").Trim();
+            }
+
+            const int maxAttempts = 4;
+
+            // Если статусное сообщение уже отправлялось в этот же канал - обновляем его через PATCH
+            if (IsValidSnowflake(prevMsgId) && string.Equals(prevChId, channelId, StringComparison.Ordinal))
+            {
+                for (int attempt = 1; attempt <= maxAttempts; attempt++)
+                {
+                    double elapsedMs = (DateTime.UtcNow - _lastSendUtc).TotalMilliseconds;
+                    if (elapsedMs < MinSendIntervalMs)
+                    {
+                        int waitMs = Math.Max(50, MinSendIntervalMs - (int)elapsedMs);
+                        await Task.Delay(waitMs, ct).ConfigureAwait(false);
+                    }
+
+                    try
+                    {
+                        using var reqCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                        reqCts.CancelAfter(TimeSpan.FromSeconds(12));
+                        using var patchReq = CreateDiscordRequest(HttpMethod.Patch, $"{ApiBaseUrl}/channels/{channelId}/messages/{prevMsgId}", token);
+                        patchReq.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+                        using var patchResp = await _http.SendAsync(patchReq, reqCts.Token).ConfigureAwait(false);
+                        _lastSendUtc = DateTime.UtcNow;
+
+                        if (patchResp.IsSuccessStatusCode)
+                        {
+                            string patchBody = await patchResp.Content.ReadAsStringAsync(reqCts.Token).ConfigureAwait(false);
+                            string updatedId = ParseJsonId(patchBody);
+                            if (IsValidSnowflake(updatedId) && !string.Equals(updatedId, prevMsgId, StringComparison.Ordinal))
+                                SaveStatusMessageRef(updatedId, channelId);
+                            return true;
+                        }
+
+                        if (patchResp.StatusCode == HttpStatusCode.NotFound)
+                        {
+                            PanelDiagLog.Info("DiscordBot", "Статусное сообщение удалено вручную (HTTP 404), создаём новое.");
+                            break;
+                        }
+
+                        if (patchResp.StatusCode == HttpStatusCode.TooManyRequests)
+                        {
+                            TimeSpan retryAfter = await ParseRetryAfterAsync(patchResp, reqCts.Token).ConfigureAwait(false);
+                            int delayMs = (int)Math.Clamp(retryAfter.TotalMilliseconds + 150, 1000, 60000);
+                            PanelDiagLog.Info("DiscordBot", $"Discord HTTP 429 (PATCH status): пауза {delayMs} мс (попытка {attempt}/{maxAttempts}).");
+                            await Task.Delay(delayMs, ct).ConfigureAwait(false);
+                            continue;
+                        }
+
+                        string errText = FormatHttpError(patchResp.StatusCode, isChannelRequest: true);
+                        PanelDiagLog.Info("DiscordBot", $"Ошибка PATCH статусного сообщения в Discord: {errText}");
+                        return false;
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (Exception ex)
+                    {
+                        PanelDiagLog.Warn("DiscordBot", ex, "UpsertStatusMessageToDiscordWithRateLimitAsync.Patch");
+                        if (attempt < maxAttempts)
+                            await Task.Delay(1500, ct).ConfigureAwait(false);
+                        else
+                            return false;
+                    }
+                }
+            }
+
+            // ID отсутствует, канал изменился или PATCH вернул 404: отправляем новое сообщение и сохраняем его ID
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
+            {
+                double elapsedMs = (DateTime.UtcNow - _lastSendUtc).TotalMilliseconds;
+                if (elapsedMs < MinSendIntervalMs)
+                {
+                    int waitMs = Math.Max(50, MinSendIntervalMs - (int)elapsedMs);
+                    await Task.Delay(waitMs, ct).ConfigureAwait(false);
+                }
+
+                try
+                {
+                    using var reqCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    reqCts.CancelAfter(TimeSpan.FromSeconds(12));
+                    using var postReq = CreateDiscordRequest(HttpMethod.Post, $"{ApiBaseUrl}/channels/{channelId}/messages", token);
+                    postReq.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
+                    using var postResp = await _http.SendAsync(postReq, reqCts.Token).ConfigureAwait(false);
+                    _lastSendUtc = DateTime.UtcNow;
+
+                    if (postResp.IsSuccessStatusCode)
+                    {
+                        string postBody = await postResp.Content.ReadAsStringAsync(reqCts.Token).ConfigureAwait(false);
+                        string newId = ParseJsonId(postBody);
+                        if (IsValidSnowflake(newId))
+                            SaveStatusMessageRef(newId, channelId);
+                        return true;
+                    }
+
+                    if (postResp.StatusCode == HttpStatusCode.TooManyRequests)
+                    {
+                        TimeSpan retryAfter = await ParseRetryAfterAsync(postResp, reqCts.Token).ConfigureAwait(false);
+                        int delayMs = (int)Math.Clamp(retryAfter.TotalMilliseconds + 150, 1000, 60000);
+                        PanelDiagLog.Info("DiscordBot", $"Discord HTTP 429 (POST status): пауза {delayMs} мс (попытка {attempt}/{maxAttempts}).");
+                        await Task.Delay(delayMs, ct).ConfigureAwait(false);
+                        continue;
+                    }
+
+                    string errText = FormatHttpError(postResp.StatusCode, isChannelRequest: true);
+                    PanelDiagLog.Info("DiscordBot", $"Ошибка отправки статусного сообщения в Discord: {errText}");
+                    return false;
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    PanelDiagLog.Warn("DiscordBot", ex, "UpsertStatusMessageToDiscordWithRateLimitAsync.Post");
+                    if (attempt < maxAttempts)
+                        await Task.Delay(1500, ct).ConfigureAwait(false);
+                }
+            }
+
+            return false;
+        }
+
+        private void SaveStatusMessageRef(string messageId, string channelId)
+        {
+            lock (_stateLock)
+            {
+                _config.DiscordStatusMessageId = messageId;
+                _config.DiscordStatusChannelId = channelId;
+            }
+
+            PersistConfigField(c =>
+            {
+                c.DiscordStatusMessageId = messageId;
+                c.DiscordStatusChannelId = channelId;
+            });
         }
 
         private async Task<bool> SendPayloadToDiscordWithRateLimitAsync(

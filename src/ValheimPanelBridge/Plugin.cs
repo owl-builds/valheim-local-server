@@ -17,7 +17,7 @@ namespace ValheimPanelBridge
     {
         public const string PluginGuid = "com.valheimservertools.panelbridge";
         public const string PluginName = "ValheimPanelBridge";
-        public const string PluginVersion = "1.4.0";
+        public const string PluginVersion = "1.4.2";
 
         private const double TickWindowSeconds = 1.8;
         private const int TickBufferCapacity = 512;
@@ -48,6 +48,7 @@ namespace ValheimPanelBridge
                 PrefabGuardService.Initialize(Logger, toolsRoot);
                 RescueSaveService.Initialize(Logger, toolsRoot);
                 ChronicleTrackerService.Initialize(Logger, toolsRoot);
+                RaidGuardService.Initialize(Logger, toolsRoot);
 
                 _harmony = new Harmony(PluginGuid);
                 _harmony.PatchAll(typeof(TerminalAddStringPatch));
@@ -56,6 +57,7 @@ namespace ValheimPanelBridge
                 _harmony.PatchAll(typeof(ZNetDisconnectRescuePatch));
                 _harmony.PatchAll(typeof(ZNetShutdownRescuePatch));
                 _harmony.PatchAll(typeof(ZNetShutdownWithoutSaveRescuePatch));
+                _harmony.PatchAll(typeof(RandEventGuardPatch));
 
                 _httpServer = new LocalBridgeHttpServer(_token, HandleApiRequest, msg => Logger.LogWarning(msg));
                 _httpServer.Start(24590);
