@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Сборка Vanilla+ (76 пакетов) - Valheim Local Server</title>
-  <meta name="description" content="Интерактивный список 76 пакетов сборки Valheim Vanilla+ (71 игровой и фикс-мод + 5 библиотек) с поиском, фильтрами по 7 разделам и инструкцией входа для друзей.">
+  <title>Сборка Vanilla+ (74 плагина) - Valheim Local Server</title>
+  <meta name="description" content="Интерактивный список 74 плагинов сборки Valheim Vanilla+ (69 игровых и фикс-модов + 5 библиотек, плюс 1 патчер) с поиском, фильтрами по 7 разделам и инструкцией входа для друзей.">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
         </svg>
         <span class="brand-text">
           <span>Valheim Local Server</span>
-          <span class="brand-sub">Пример сборки Vanilla+ · 76 пакетов</span>
+          <span class="brand-sub">Пример сборки Vanilla+ · 74 плагина</span>
         </span>
       </a>
 
@@ -37,7 +37,7 @@
   <main>
     <section class="hero hero-compact">
       <div class="container hero-inner">
-        <span class="badge"><span class="badge-dot"></span>Vanilla+ · 71 мод + 5 библиотек = 76 пакетов</span>
+        <span class="badge"><span class="badge-dot"></span>Vanilla+ · 69 модов + 5 библиотек (+1 патчер)</span>
         <h1>Пример сборки и памятка входа</h1>
         <p class="hero-lead">Душевный Valheim 1.0 для компании друзей без читов и поломки баланса: всё та же игра, только красивее, удобнее, быстрее и без конфликтов клавиш. Эта страница обезличена и подходит как готовый шаблон для вашего сервера.</p>
       </div>
@@ -82,7 +82,7 @@
           <div class="step-card">
             <span class="step-num">2</span>
             <h3>Gale Mod Manager -&gt; Импорт профиля</h3>
-            <p>Откройте Gale, выберите импорт профиля и вставьте код из закрепа чата. Все 76 пакетов подтянутся сами с нужными версиями.</p>
+            <p>Откройте Gale, выберите импорт профиля и вставьте код из закрепа чата. Все 74 плагина и 1 патчер подтянутся сами с нужными версиями.</p>
           </div>
           <div class="step-card">
             <span class="step-num">3</span>
@@ -97,8 +97,8 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Полный состав сборки (76 пакетов)</h2>
-            <p class="section-desc">71 игровой и технический мод в 7 разделах плюс 5 служебных библиотек. Все пакеты сверены с отчётом синхронизации без дублей и пропусков.</p>
+            <h2 class="section-title">Полный состав сборки (74 плагина)</h2>
+            <p class="section-desc">69 игровых и технических модов в 7 разделах плюс 5 служебных библиотек (а также отдельный патчер LocalPrefs). Все пакеты сверены с профилем Gale ValheimServer.</p>
           </div>
         </div>
 
@@ -113,7 +113,7 @@
               <option value="ClientOnly">Только клиент</option>
               <option value="Library">Библиотеки</option>
             </select>
-            <div class="count-pill" id="countPill">Показано: <strong>76</strong> из 76</div>
+            <div class="count-pill" id="countPill">Показано: <strong>74</strong> из 74</div>
           </div>
 
           <div class="filter-pills" id="categoryPills" role="tablist" aria-label="Фильтр по разделам"></div>
@@ -123,8 +123,8 @@
 
         <div class="hotkey-banner">
           <div>
-            <h3>Боитесь запутаться в кнопках 76 пакетов?</h3>
-            <p>Мы заранее развели все конфликты клавиш. Откройте интерактивную карту клавиатуры с готовой раскладкой и шпаргалкой для Telegram.</p>
+            <h3>Боитесь запутаться в кнопках 74 плагинов?</h3>
+            <p>Откройте интерактивную карту клавиатуры с актуальной раскладкой и шпаргалкой для Discord.</p>
           </div>
           <a class="btn btn-primary btn-sm" href="../hotkeys/">Интерактивная карта клавиш -&gt;</a>
         </div>
@@ -215,7 +215,7 @@
         { id: 'BentoG-MissingPieces', name: 'MissingPieces', author: 'BentoG', version: '2.3.2', side: 'ServerAndClient', cat: 'build', desc: 'Набор недостающих ванильных элементов архитектуры (углы, арки, половинки стен и перекрытий), гармонирующий с оригинальным стилем.' },
         { id: 'ComfyMods-ComfySigns', name: 'ComfySigns', author: 'ComfyMods', version: '1.13.0', side: 'ClientOnly', cat: 'build', desc: 'Чёткие и хорошо читаемые деревянные таблички с поддержкой аккуратного шрифта и безопасным отображением текста.' },
         { id: 'JereKuusela-Item_Stand_All_Items', name: 'Item Stand All Items', author: 'JereKuusela', version: '1.26.0', side: 'ClientOnly', cat: 'build', desc: 'Разрешает вешать на стойки практически любые предметы игры для оформления музея трофеев, оружейной и таверны.' },
-        { id: 'ZenDragon-ZenRedecorate', name: 'ZenRedecorate', author: 'ZenDragon', version: '1.5.0', side: 'ClientOnly', cat: 'build', desc: 'Позволяет аккуратно переносить и переставлять мебель, сундуки и декор сочетанием G+ЛКМ без разборки и без конфликта с Ctrl в Gizmo.' },
+        { id: 'ZenDragon-ZenRedecorate', name: 'ZenRedecorate', author: 'ZenDragon', version: '1.5.0', side: 'ClientOnly', cat: 'build', desc: 'Позволяет аккуратно переносить и переставлять мебель, сундуки и декор сочетанием H+ЛКМ без разборки и даже при нулевой выносливости.' },
         { id: 'Searica-AdvancedTerrainModifiers', name: 'AdvancedTerrainModifiers', author: 'Searica', version: '1.6.2', side: 'ServerAndClient', cat: 'build', desc: 'Расширенные инструменты выравнивания и окраски земли с выбором формы и размера кисти для ровных площадок под постройки.' },
         { id: 'Advize-PlantEverything', name: 'PlantEverything', author: 'Advize', version: '1.21.4', side: 'ServerAndClient', cat: 'build', desc: 'Даёт высаживать кусты ягод, грибы, чертополох, цветы и декоративные деревья прямо у своей базы.' },
         { id: 'VentureValheim-Venture_Farm_Grid', name: 'Venture Farm Grid', author: 'VentureValheim', version: '1.0.0', side: 'ClientOnly', cat: 'build', desc: 'Показывает ровную сетку при посадке культур с идеальным шагом, чтобы растения не мешали друг другу расти.' },

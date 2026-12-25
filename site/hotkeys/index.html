@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Интерактивная карта клавиатуры (76 пакетов Vanilla+) - Valheim Local Server</title>
+<title>Управление и горячие клавиши - Valheim Local Server</title>
+<meta name="description" content="Актуальная интерактивная раскладка управления и горячих клавиш сборки ZOOValheim 1.4 для игроков: клавиатура, мышь, комбинации и шпаргалка.">
 <style>
   :root {
     --bg: #0B0D10;
@@ -19,10 +20,8 @@
     --gold-hover: #D8AD5E;
     --green: #22C55E;
     --green-soft: #4ADE80;
-    --red: #C94A4A;
-    --red-soft: #E88B8B;
-    --warn: #E09F3E;
-    --warn-soft: #F2C57C;
+    --blue: #5B9BD5;
+    --blue-soft: #93C5FD;
     --text: #F3F4F6;
     --text-2: #8B94A5;
     --text-3: #596273;
@@ -33,7 +32,7 @@
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
-    line-height: 1.4;
+    line-height: 1.45;
   }
   .site-header {
     position: sticky;
@@ -113,20 +112,20 @@
     font-weight: 600;
   }
   .nav-toggle:hover { border-color: var(--gold); }
+
   .kb-toolbar {
     background: var(--panel);
     border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
+  }
+  .kb-toolbar-inner {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 18px 24px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-  }
-  .brand-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    gap: 14px;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-dot {
@@ -135,68 +134,84 @@
     box-shadow: 0 0 10px rgba(201,154,73,0.55);
     flex-shrink: 0;
   }
-  .brand h1 { font-size: 16px; font-weight: 600; letter-spacing: 0.2px; }
-  .brand p { font-size: 12px; color: var(--text-2); }
+  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.15px; }
+  .brand p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .seg {
-    display: inline-flex;
-    background: var(--input);
-    border: 1px solid var(--border-ctrl);
-    border-radius: 8px;
-    padding: 3px;
-  }
-  .seg button {
-    border: 0; background: transparent; color: var(--text-2);
-    padding: 6px 12px; border-radius: 6px; font-size: 12px;
-    cursor: pointer; font-weight: 600; transition: 0.15s;
-  }
-  .seg button.active.before { background: rgba(201,74,74,0.22); color: var(--red-soft); }
-  .seg button.active.after { background: rgba(34,197,94,0.2); color: var(--green-soft); }
   .btn {
     background: var(--surface); color: var(--text);
     border: 1px solid var(--border-ctrl); border-radius: 7px;
-    padding: 7px 12px; font-size: 12px; cursor: pointer; font-weight: 500;
+    padding: 8px 14px; font-size: 12.5px; cursor: pointer; font-weight: 500;
     transition: 0.15s;
   }
   .btn:hover { background: var(--hover); border-color: var(--gold); }
-  .btn-gold { background: rgba(201,154,73,0.16); border-color: var(--gold); color: var(--gold-hover); }
+  .btn-gold {
+    background: rgba(201,154,73,0.16);
+    border-color: var(--gold);
+    color: var(--gold-hover);
+    font-weight: 600;
+  }
+  .btn-gold:hover { background: rgba(201,154,73,0.24); }
+
   .layout {
     display: grid;
-    grid-template-columns: 1fr 330px;
+    grid-template-columns: 1fr 340px;
     gap: 16px;
-    padding: 18px 24px 28px;
+    padding: 18px 24px 32px;
     max-width: 1580px;
     margin: 0 auto;
   }
   @media (max-width: 1180px) {
     .layout { grid-template-columns: 1fr; }
   }
-  .stats-row {
-    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
   }
-  .stat {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 14px; min-width: 145px;
-  }
-  .stat .v { font-size: 20px; font-weight: 700; }
-  .stat .l { font-size: 11px; color: var(--text-2); margin-top: 2px; }
-  .stat.red .v { color: var(--red-soft); }
-  .stat.green .v { color: var(--green-soft); }
-  .stat.gold .v { color: var(--gold); }
   .filters {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     align-items: center;
   }
   .pill {
-    font-size: 11px; padding: 5px 10px; border-radius: 999px;
-    border: 1px solid var(--border-ctrl); background: var(--surface);
-    color: var(--text-2); cursor: pointer; transition: 0.15s;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-ctrl);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: 0.15s;
+    font-weight: 500;
   }
   .pill:hover { border-color: var(--gold); color: var(--text); }
-  .pill.active { background: rgba(201,154,73,0.18); border-color: var(--gold); color: var(--gold-hover); }
+  .pill.active {
+    background: rgba(201,154,73,0.18);
+    border-color: var(--gold);
+    color: var(--gold-hover);
+  }
+  .pack-meta {
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+  .pack-meta strong { color: var(--gold-hover); font-weight: 600; }
+
   .kb-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px; overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    overflow-x: auto;
   }
   .kb-wrap { display: flex; gap: 18px; align-items: flex-start; min-width: 980px; }
   .kb-main { display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -212,103 +227,203 @@
   }
   .key:hover { background: var(--hover); border-color: var(--gold); transform: translateY(-1px); }
   .key.selected { outline: 2px solid var(--gold); outline-offset: 1px; z-index: 2; }
-  .key .cap { font-size: 10px; font-weight: 600; color: var(--text); }
+  .key .cap { font-size: 10.5px; font-weight: 600; color: var(--text); }
   .key .sub { font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); }
   .key.gap { visibility: hidden; pointer-events: none; flex: var(--w, 0.5); min-width: 14px; }
   .key.state-vanilla {
-    background: rgba(201,154,73,0.13); border-color: rgba(201,154,73,0.55); color: var(--gold-hover);
+    background: rgba(201,154,73,0.12);
+    border-color: rgba(201,154,73,0.5);
+    color: var(--gold-hover);
   }
   .key.state-vanilla .sub { color: #D8AD5E; }
-  .key.state-clean {
-    background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.62); color: var(--green-soft);
+  .key.state-mod {
+    background: rgba(34,197,94,0.13);
+    border-color: rgba(34,197,94,0.58);
+    color: var(--green-soft);
   }
-  .key.state-clean .sub { color: #86EFAC; }
-  .key.state-conflict {
-    background: rgba(201,74,74,0.22); border-color: rgba(232,139,139,0.85); color: var(--red-soft);
-    box-shadow: inset 0 0 0 1px rgba(201,74,74,0.4);
+  .key.state-mod .sub { color: #86EFAC; }
+  .key.state-multi {
+    background: rgba(91,155,213,0.15);
+    border-color: rgba(91,155,213,0.62);
+    color: var(--blue-soft);
   }
-  .key.state-conflict .sub { color: #FCA5A5; }
-  .key.state-dim { opacity: 0.25; }
+  .key.state-multi .sub { color: #93C5FD; }
+  .key.state-dim { opacity: 0.22; }
   .badge {
     position: absolute; top: 3px; right: 4px;
     font-size: 8px; font-weight: 700; padding: 0 4px; border-radius: 4px;
     background: rgba(0,0,0,0.45);
   }
-  .key.state-conflict .badge { background: var(--red); color: #fff; }
-  .key.state-clean .badge { background: rgba(34,197,94,0.3); color: #DCFCE7; }
+  .key.state-multi .badge { background: rgba(91,155,213,0.35); color: #E0F2FE; }
+  .key.state-mod .badge { background: rgba(34,197,94,0.3); color: #DCFCE7; }
+  .key.state-vanilla .badge { background: rgba(201,154,73,0.3); color: #FEF3C7; }
+
   .mouse-box {
-    width: 150px; flex-shrink: 0;
+    width: 162px; flex-shrink: 0;
     background: var(--input); border: 1px solid var(--border);
     border-radius: 8px; padding: 10px;
     display: flex; flex-direction: column; gap: 6px;
   }
   .mouse-box h3 { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.5px; }
+
   .legend {
-    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px;
-    font-size: 11px; color: var(--text-2);
+    display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px;
+    font-size: 11.5px; color: var(--text-2);
   }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-  .sw.v { background: rgba(201,154,73,0.3); border: 1px solid var(--gold); }
-  .sw.c { background: rgba(201,74,74,0.35); border: 1px solid var(--red-soft); }
-  .sw.g { background: rgba(34,197,94,0.3); border: 1px solid var(--green); }
+  .sw.v { background: rgba(201,154,73,0.28); border: 1px solid var(--gold); }
+  .sw.g { background: rgba(34,197,94,0.28); border: 1px solid var(--green); }
+  .sw.b { background: rgba(91,155,213,0.3); border: 1px solid var(--blue); }
   .sw.e { background: var(--surface); border: 1px solid var(--border-ctrl); }
+
+  .combos-block {
+    margin-top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .combos-block-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .combos-block h2 { font-size: 13.5px; font-weight: 600; color: var(--gold); }
+  .combos-count { font-size: 11.5px; color: var(--text-3); }
+  .combo-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .combo-chip {
+    background: var(--input);
+    border: 1px solid rgba(34,197,94,0.45);
+    color: var(--green-soft);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .combo-chip:hover { background: var(--hover); border-color: var(--gold); }
+  .combo-chip.multi { border-color: rgba(91,155,213,0.55); color: var(--blue-soft); }
+  .combo-chip.vanilla { border-color: rgba(201,154,73,0.5); color: var(--gold-hover); }
+  .combo-chip.selected { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .combo-empty { font-size: 12px; color: var(--text-3); }
+
   .inspector {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px;
-    display: flex; flex-direction: column; gap: 12px;
-    height: fit-content; position: sticky; top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
   }
   .inspector h2 { font-size: 14px; font-weight: 600; color: var(--gold); }
   .key-hero {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: var(--input); border: 1px solid var(--border-ctrl);
-    border-radius: 7px; padding: 8px 12px; font-weight: 700; font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--input);
+    border: 1px solid var(--border-ctrl);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
   }
+  .inspector-sub { font-size: 11.5px; color: var(--text-2); margin-top: 6px; }
   .item-card {
-    background: var(--surface); border: 1px solid var(--border-soft);
-    border-left: 3px solid var(--gold); border-radius: 6px;
-    padding: 9px 10px; font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 10px 11px;
+    font-size: 12.5px;
   }
-  .item-card.conflict { border-left-color: var(--red-soft); }
   .item-card.mod { border-left-color: var(--green); }
+  .item-card.multi { border-left-color: var(--blue); }
+  .item-card.empty { border-left-color: var(--border-ctrl); }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
   .item-card .modname { font-weight: 600; color: var(--text); }
-  .item-card .act { color: var(--text-2); margin-top: 2px; }
-  .item-card .meta { font-size: 10px; color: var(--text-3); margin-top: 4px; font-family: Consolas, monospace; word-break: break-all; }
+  .item-card .act { color: var(--text-2); margin-top: 4px; font-size: 12px; }
+  .ctx-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--input);
+    border: 1px solid var(--border-ctrl);
+    color: var(--text-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .item-note {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
   .section-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px; margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  @media (max-width: 1060px) {
+    .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .section-grid { grid-template-columns: 1fr; }
   }
   .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 15px;
   }
-  .card h3 { font-size: 13px; color: var(--gold); margin-bottom: 8px; }
+  .card h3 { font-size: 13.5px; color: var(--gold); margin-bottom: 9px; font-weight: 600; }
   .cheat-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-soft);
+    font-size: 12px;
   }
   .cheat-row:last-child { border-bottom: 0; }
+  .cheat-row span:first-child { color: var(--text-2); }
   .kbd {
-    font-family: Consolas, monospace; font-size: 11px;
-    background: var(--input); border: 1px solid var(--border-ctrl);
-    padding: 2px 6px; border-radius: 4px; color: var(--green-soft);
+    font-family: Consolas, "SFMono-Regular", monospace;
+    font-size: 11px;
+    background: var(--input);
+    border: 1px solid var(--border-ctrl);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--green-soft);
     white-space: nowrap;
+    flex-shrink: 0;
   }
-  .combo-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .combo-chip {
-    background: var(--input); border: 1px solid var(--border-ctrl);
-    border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer;
-  }
-  .combo-chip.conflict { border-color: var(--red-soft); color: var(--red-soft); }
-  .combo-chip.clean { border-color: rgba(34,197,94,0.6); color: var(--green-soft); }
+
   .toast {
     position: fixed; bottom: 20px; right: 20px;
     background: var(--surface); border: 1px solid var(--green);
     color: var(--green-soft); padding: 10px 16px; border-radius: 8px;
-    font-size: 12px; opacity: 0; pointer-events: none; transition: 0.2s;
+    font-size: 12.5px; opacity: 0; pointer-events: none; transition: 0.2s;
+    z-index: 60;
   }
   .toast.show { opacity: 1; }
+
   footer {
     border-top: 1px solid var(--border);
     background: var(--header);
@@ -322,6 +437,7 @@
   }
   footer a { color: var(--text-2); text-decoration: none; }
   footer a:hover { color: var(--gold-hover); }
+
   @media (max-width: 780px) {
     .nav-toggle { display: inline-flex; align-items: center; gap: 6px; }
     .site-nav {
@@ -337,17 +453,20 @@
     .nav-link { padding: 9px 12px; }
   }
   @media (max-width: 640px) {
-    .kb-toolbar { padding: 12px 14px; }
+    .kb-toolbar-inner { padding: 14px; }
     .layout { padding: 14px; }
-    .stat { min-width: calc(50% - 5px); flex: 1; }
   }
   @media print {
     body { background: #fff; color: #111; }
-    .site-header, .kb-toolbar .controls, .filters, .inspector, .toast, footer { display: none !important; }
+    .site-header, .kb-toolbar .controls, .filter-bar, .inspector, .toast, footer { display: none !important; }
     .layout { display: block; padding: 8px; }
-    .kb-card, .card, .stat { background: #fff; border-color: #bbb; color: #111; }
+    .kb-card, .combos-block, .card { background: #fff; border-color: #bbb; color: #111; }
     .key { background: #f3f3f3; border-color: #999; color: #111; }
-    .kbd { background: #eee; color: #111; border-color: #888; }
+    .key .cap { color: #111; }
+    .key .sub { color: #444; }
+    .kbd, .combo-chip { background: #eee; color: #111; border-color: #888; }
+    .cheat-row span:first-child, .brand p { color: #333; }
+    .card h3, .combos-block h2 { color: #111; }
   }
 </style>
 </head>
@@ -361,7 +480,7 @@
       </svg>
       <span class="brand-text">
         <span>Valheim Local Server</span>
-        <span class="brand-sub">Портал игрока · Клавиши</span>
+        <span class="brand-sub">Портал игрока • Клавиши</span>
       </span>
     </a>
 
@@ -379,42 +498,34 @@
 </header>
 
 <div class="kb-toolbar">
-  <div class="brand-wrap">
+  <div class="kb-toolbar-inner">
     <div class="brand">
       <div class="brand-dot"></div>
       <div>
-        <h1>Valheim Local Server: Карта клавиатуры (76 пакетов Vanilla+)</h1>
-        <p>Nordic Obsidian - аудит ДО и идеальная бесконфликтная раскладка ПОСЛЕ</p>
+        <h1>Управление и горячие клавиши</h1>
+        <p>Актуальная раскладка сборки ZOOValheim 1.4 • нажмите на клавишу, чтобы посмотреть действие</p>
       </div>
     </div>
-  </div>
-  <div class="controls">
-    <div class="seg" role="tablist">
-      <button id="btnBefore" class="before active" onclick="setMode('before')">Текущее (конфликты ДО)</button>
-      <button id="btnAfter" class="after" onclick="setMode('after')">Идеальная раскладка (ПОСЛЕ)</button>
+    <div class="controls">
+      <button class="btn btn-gold" type="button" onclick="copyDiscord()">Скопировать для Discord</button>
+      <button class="btn" type="button" onclick="window.print()">Печать</button>
     </div>
-    <button class="btn btn-gold" onclick="copyTelegram()">Копировать для Telegram</button>
-    <button class="btn" onclick="window.print()">Печать</button>
   </div>
 </div>
 
 <div class="layout">
   <main>
-    <div class="stats-row">
-      <div class="stat red"><div class="v" id="stConflicts">13</div><div class="l">Конфликтов ДО</div></div>
-      <div class="stat green"><div class="v" id="stAfter">0</div><div class="l">Опасных конфликтов ПОСЛЕ</div></div>
-      <div class="stat gold"><div class="v">21</div><div class="l">Патчей (вкл. QA-баги)</div></div>
-      <div class="stat"><div class="v">76</div><div class="l">Пакетов в сборке (Vanilla+)</div></div>
-    </div>
-
-    <div class="filters">
-      <button class="pill active" data-ctx="ALL" onclick="setCtx('ALL')">Все</button>
-      <button class="pill" data-ctx="Building" onclick="setCtx('Building')">Стройка</button>
-      <button class="pill" data-ctx="Inventory" onclick="setCtx('Inventory')">Инвентарь и крафт</button>
-      <button class="pill" data-ctx="Travel" onclick="setCtx('Travel')">Путешествия и свет</button>
-      <button class="pill" data-ctx="CameraUI" onclick="setCtx('CameraUI')">Камера и UI</button>
-      <button class="pill" data-ctx="Interaction" onclick="setCtx('Interaction')">Взаимодействие</button>
-      <button class="pill" data-ctx="Vanilla" onclick="setCtx('Vanilla')">Ваниль</button>
+    <div class="filter-bar">
+      <div class="filters" role="group" aria-label="Фильтр категорий">
+        <button class="pill active" type="button" data-ctx="ALL" onclick="setCtx('ALL')">Все</button>
+        <button class="pill" type="button" data-ctx="Building" onclick="setCtx('Building')">Стройка</button>
+        <button class="pill" type="button" data-ctx="Inventory" onclick="setCtx('Inventory')">Инвентарь и крафт</button>
+        <button class="pill" type="button" data-ctx="Travel" onclick="setCtx('Travel')">Путешествия и свет</button>
+        <button class="pill" type="button" data-ctx="CameraUI" onclick="setCtx('CameraUI')">Камера и UI</button>
+        <button class="pill" type="button" data-ctx="Interaction" onclick="setCtx('Interaction')">Взаимодействие</button>
+        <button class="pill" type="button" data-ctx="Vanilla" onclick="setCtx('Vanilla')">Ваниль</button>
+      </div>
+      <div class="pack-meta">Активных плагинов: <strong>74</strong> • плюс 1 патчер</div>
     </div>
 
     <div class="kb-card">
@@ -426,69 +537,78 @@
         </div>
       </div>
       <div class="legend">
-        <span><i class="sw c"></i> Конфликт (ДО) / опасное пересечение</span>
-        <span><i class="sw g"></i> Чистая раскладка модов (ПОСЛЕ)</span>
-        <span><i class="sw v"></i> Ваниль Valheim (защищено)</span>
+        <span><i class="sw v"></i> Ваниль Valheim</span>
+        <span><i class="sw g"></i> Клавиша мода</span>
+        <span><i class="sw b"></i> Несколько действий по контексту</span>
         <span><i class="sw e"></i> Свободная клавиша</span>
       </div>
-      <div style="margin-top:12px;">
-        <div style="font-size:11px;color:var(--text-2);margin-bottom:4px;">Ключевые комбинации с модификаторами (кликните для деталей):</div>
-        <div class="combo-list" id="comboList"></div>
-      </div>
     </div>
+
+    <section class="combos-block" aria-label="Комбинации с модификаторами">
+      <div class="combos-block-head">
+        <h2>Комбинации с модификаторами</h2>
+        <span class="combos-count" id="combosCount"></span>
+      </div>
+      <div class="combo-list" id="comboList"></div>
+    </section>
 
     <div class="section-grid">
       <div class="card">
         <h3>Шпаргалка: Стройка</h3>
-        <div class="cheat-row"><span>Свободная камера стройки (Build Camera)</span><span class="kbd">B / Space / C</span></div>
-        <div class="cheat-row"><span>Перенос постройки / сундука (ZenRedecorate)</span><span class="kbd">H + ЛКМ</span></div>
+        <div class="cheat-row"><span>Свободная камера стройки (вверх Space, вниз C)</span><span class="kbd">B</span></div>
+        <div class="cheat-row"><span>Перенос постройки / сундука (работает и без стамины)</span><span class="kbd">H + ЛКМ</span></div>
         <div class="cheat-row"><span>Радиальное меню Valheim 1.0</span><span class="kbd">G</span></div>
         <div class="cheat-row"><span>3D-вращение по осям Y / X / Z (ComfyGizmo)</span><span class="kbd">Колесо / Ctrl / Alt</span></div>
-        <div class="cheat-row"><span>Сброс наклона в 0 (без перекл. автоподбора)</span><span class="kbd">Shift + V</span></div>
-        <div class="cheat-row"><span>Плавно без привязки</span><span class="kbd">Shift (зажать)</span></div>
+        <div class="cheat-row"><span>Сброс наклона выбранной оси в 0</span><span class="kbd">Shift + V</span></div>
+        <div class="cheat-row"><span>Плавно без привязки (AltPlace)</span><span class="kbd">Shift (зажать)</span></div>
         <div class="cheat-row"><span>Разобрать / скопировать деталь (пипетка)</span><span class="kbd">СКМ / Shift + СКМ</span></div>
-        <div class="cheat-row"><span>Привязка: ручная / доп. точки / сетка</span><span class="kbd">F6 / F7 / F11</span></div>
-        <div class="cheat-row"><span>Шаг сетки (1 м / 0.5 м) в режиме сетки</span><span class="kbd">F8</span></div>
-        <div class="cheat-row"><span>Перебор точек деталь / цель (EN / RU)</span><span class="kbd">[ / ] (Х / Ъ)</span></div>
-        <div class="cheat-row"><span>Режим / угол / шаг угла (Gizmo)</span><span class="kbd">~ / N / PgUp / PgDn</span></div>
-        <div class="cheat-row"><span>Мотыга / Культиватор: радиус / плавность</span><span class="kbd">Shift / Alt + Колесо</span></div>
+        <div class="cheat-row"><span>Привязка: Manual / Manual+ / Grid</span><span class="kbd">F6 / F7 / F11</span></div>
+        <div class="cheat-row"><span>Шаг сетки (1 м / 0.5 м) в режиме Grid</span><span class="kbd">F8</span></div>
+        <div class="cheat-row"><span>Перебор точек детали / цели (RU: Х / Ъ)</span><span class="kbd">[ / ]</span></div>
+        <div class="cheat-row"><span>Режим вращения / копир. угол / шаг угла</span><span class="kbd">~ / N / PgUp-Dn</span></div>
+        <div class="cheat-row"><span>Мотыга и культиватор: радиус / жёсткость</span><span class="kbd">Shift / Alt + Колесо</span></div>
       </div>
       <div class="card">
-        <h3>Шпаргалка: Инвентарь и крафт</h3>
+        <h3>Шпаргалка: Инвентарь, крафт и база</h3>
         <div class="cheat-row"><span>Открыть / сбросить рюкзак (AdventureBackpacks)</span><span class="kbd">I / Ctrl + Y</span></div>
-        <div class="cheat-row"><span>Быстрая укладка / сортировка / пополнение</span><span class="kbd">P / O / L</span></div>
+        <div class="cheat-row"><span>Быстрая укладка в сундуки / сортировка</span><span class="kbd">P / O</span></div>
+        <div class="cheat-row"><span>Пометить избранным (QuickStackStore)</span><span class="kbd">Alt + клик</span></div>
+        <div class="cheat-row"><span>Избранный рецепт / окно рецептов (AAA)</span><span class="kbd">F / Ctrl + PgUp</span></div>
+        <div class="cheat-row"><span>Шаг крафта x10 / макс. или минус (AAA)</span><span class="kbd">Shift / Ctrl</span></div>
+        <div class="cheat-row"><span>Справочник VNEI: рецепт предмета</span><span class="kbd">Ctrl + R</span></div>
+        <div class="cheat-row"><span>История VNEI (назад / вперёд)</span><span class="kbd">&larr; / &rarr;</span></div>
         <div class="cheat-row"><span>Применить предмет из сумки на объект (ZenUseItem)</span><span class="kbd">Ctrl + ПКМ</span></div>
-        <div class="cheat-row"><span>Автовозврат щита (ShieldMeBruh, 1 раз в сумке)</span><span class="kbd">СКМ по щиту / топору</span></div>
-        <div class="cheat-row"><span>Седельные сумки коня (OdinHorse)</span><span class="kbd">U</span></div>
-        <div class="cheat-row"><span>Удалить предмет (корзина)</span><span class="kbd">Delete</span></div>
-        <div class="cheat-row"><span>Избранное (QuickStack / AAA)</span><span class="kbd">Alt / F</span></div>
-        <div class="cheat-row"><span>Панель рецептов AAA_Crafting</span><span class="kbd">Ctrl + PgUp</span></div>
-        <div class="cheat-row"><span>Стопки сундуков (RuCloudBridge 1.2.0)</span><span class="kbd">Ровно без лесенки</span></div>
+        <div class="cheat-row"><span>Пометить мусор / выбросить отмеченное</span><span class="kbd">Ctrl + X / СКМ</span></div>
+        <div class="cheat-row"><span>Отменить последнюю разборку (Recycle)</span><span class="kbd">Ctrl + Z</span></div>
+        <div class="cheat-row"><span>Автовозврат щита (отметить 1 раз в сумке)</span><span class="kbd">СКМ по щиту</span></div>
+        <div class="cheat-row"><span>Стол картографа: обмен картой и рецептами</span><span class="kbd">E</span></div>
       </div>
       <div class="card">
-        <h3>Шпаргалка: Бой, лошади, свет и UI</h3>
-        <div class="cheat-row"><span>Стрелы (BetterArchery): подбор уцелевших</span><span class="kbd">E</span></div>
-        <div class="cheat-row"><span>Фонарь на поясе / тепло (HipLantern)</span><span class="kbd">H / Alt + H</span></div>
-        <div class="cheat-row"><span>Светлячок рюкзака (Wisplight)</span><span class="kbd">J</span></div>
-        <div class="cheat-row"><span>Конь: ждать (удерж.+E) / снять броню</span><span class="kbd">Y / Alt + R</span></div>
-        <div class="cheat-row"><span>Приручение лошадей в Лугах (без убийства)</span><span class="kbd">Морковь / ягоды</span></div>
-        <div class="cheat-row"><span>Вид от 1-го лица / FOV</span><span class="kbd">Shift+H / PgUp-Dn</span></div>
-        <div class="cheat-row"><span>Очистить все пины (защита от P!)</span><span class="kbd">Ctrl + End</span></div>
-        <div class="cheat-row"><span>Настройки модов / Подсказки AzuHoverStats</span><span class="kbd">F1 / F9</span></div>
+        <h3>Шпаргалка: Путешествия, свет и UI</h3>
+        <div class="cheat-row"><span>Фонарь на поясе / режим тепла (HipLantern)</span><span class="kbd">H / Alt + H</span></div>
+        <div class="cheat-row"><span>Светлячок рюкзака (AdventureBackpacks)</span><span class="kbd">J</span></div>
+        <div class="cheat-row"><span>Режим факела: ON / OFF / TIMER</span><span class="kbd">K</span></div>
+        <div class="cheat-row"><span>Конь: сумки / ждать / снять броню</span><span class="kbd">U / Y / Alt + R</span></div>
+        <div class="cheat-row"><span>Подтолкнуть корабль (Smoothbrain-Sailing)</span><span class="kbd">Shift</span></div>
+        <div class="cheat-row"><span>Питомцы в портале (TeleportCreatures)</span><span class="kbd">Shift + &larr; / &rarr;</span></div>
+        <div class="cheat-row"><span>Кувырок в сторону движения (DodgeShortcut)</span><span class="kbd">Mouse3</span></div>
+        <div class="cheat-row"><span>Лук: зум прицела / отмена натяжения</span><span class="kbd">ПКМ</span></div>
+        <div class="cheat-row"><span>Быстрый пинг / с названием и иконкой</span><span class="kbd">T / Alt + T</span></div>
+        <div class="cheat-row"><span>Компас / список меток / быстрое одевание</span><span class="kbd">Alt+K / Alt+M / Alt+Z</span></div>
+        <div class="cheat-row"><span>Вид от 1-го лица / изменить FOV</span><span class="kbd">Shift + H / PgUp-Dn</span></div>
+        <div class="cheat-row"><span>Настройки сборки (RuCloudBridge) / подсказки</span><span class="kbd">F1 / F9</span></div>
       </div>
     </div>
   </main>
 
-  <aside class="inspector">
+  <aside class="inspector" aria-live="polite">
     <h2>Инспектор клавиши</h2>
-    <div id="inspectorBody">
-      <div style="color:var(--text-2);font-size:12px;">Кликните на любую клавишу, кнопку мыши или комбинацию ниже клавиатуры, чтобы увидеть назначенные моды, контекст и точные параметры .cfg.</div>
-    </div>
+    <div id="inspectorBody"></div>
   </aside>
 </div>
 
 <footer>
-  <div>Copyright (c) 2026 Artem Efimenko (owl-builds) · PolyForm Noncommercial License 1.0.0</div>
+  <div>Copyright (c) 2026 Artem Efimenko (owl-builds) • PolyForm Noncommercial License 1.0.0</div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;">
     <a href="../">Главная</a>
     <a href="../modpack/">Сборка модов</a>
@@ -499,10 +619,259 @@
   </div>
 </footer>
 
-<div id="toast" class="toast">Шпаргалка скопирована для Telegram!</div>
+<div id="toast" class="toast">Шпаргалка скопирована для Discord!</div>
 
 <script>
-const STUDIO_DATA = {"before": {"W": [{"mod": "Ваниль", "act": "Движение вперёд", "ctx": "Vanilla", "cfg": "Valheim"}], "A": [{"mod": "Ваниль", "act": "Движение влево", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "RecipePinner", "act": "Показать/скрыть оверлей рецептов (КРИТИЧНЫЙ КОНФЛИКТ!)", "ctx": "CameraUI", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyToggleVisibility"}], "S": [{"mod": "Ваниль", "act": "Движение назад", "ctx": "Vanilla", "cfg": "Valheim"}], "D": [{"mod": "Ваниль", "act": "Движение вправо", "ctx": "Vanilla", "cfg": "Valheim"}], "E": [{"mod": "Ваниль", "act": "Взаимодействие / подобрать", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "JustSleep", "act": "Занять кровать", "ctx": "Interaction", "cfg": "shudnal.JustSleep.cfg [Hotkey - Claim] Hotkey"}, {"mod": "ExtraSnaps", "act": "Перебор точек цели (в режиме Manual+)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}, {"mod": "BetterArchery", "act": "Отмена натяжения тетивы", "ctx": "Combat", "cfg": "ishid4.mods.betterarchery.cfg"}], "Q": [{"mod": "Ваниль", "act": "Автобег", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ExtraSnaps", "act": "Перебор точек привязки / точности сетки", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "R": [{"mod": "Ваниль", "act": "Убрать / достать оружие", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "OdinHorse", "act": "Снять броню с коня (конфликт с ванилью!)", "ctx": "Travel", "cfg": "Raelaziel.OdinHorse.cfg [Hotkeys] Remove Armor Key"}], "F": [{"mod": "AAA_Crafting", "act": "Избранный рецепт", "ctx": "Inventory", "cfg": "Azumatt.AzuAntiArthriticCrafting.cfg [4 - Keys] Favorite Toggle"}], "H": [{"mod": "HipLantern", "act": "Вкл/выкл фонарь", "ctx": "Travel", "cfg": "shudnal.HipLantern.cfg [General] Toggle lantern shortcut"}, {"mod": "AzuHoverStats", "act": "Скрыть все подсказки (КОНФЛИКТ!)", "ctx": "CameraUI", "cfg": "Azumatt.AzuHoverStats.cfg [1 - General] Disable All Visuals"}], "B": [{"mod": "Build Camera", "act": "Свободная камера стройки", "ctx": "Building", "cfg": "Azumatt.BuildCameraCHE.cfg [Hotkeys] Toggle build mode"}, {"mod": "OdinHorse", "act": "Седельные сумки (КОНФЛИКТ!)", "ctx": "Inventory", "cfg": "Raelaziel.OdinHorse.cfg [Hotkeys] Saddlebags Key"}, {"mod": "RecipePinner", "act": "Открепить рецепт (КОНФЛИКТ!)", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyUnpin"}, {"mod": "TimedTorchesStayLit", "act": "Переключить факел (ON/OFF/TIMER)", "ctx": "Building", "cfg": "Tastychickenlegs.TimedTorchesStayLit.cfg"}], "Y": [{"mod": "OdinHorse", "act": "Ждать здесь", "ctx": "Travel", "cfg": "Raelaziel.OdinHorse.cfg [Hotkeys] Wait Here Key"}, {"mod": "AdventureBackpacks", "act": "Сбросить рюкзак на землю (КРИТИЧНЫЙ КОНФЛИКТ!)", "ctx": "Inventory", "cfg": "vapok.mods.adventurebackpacks.cfg [Local Config] Quickdrop Backpack"}], "L": [{"mod": "QuickStackStore", "act": "Пополнить расходники (Restock)", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [2.2 - Quick Restocking]"}, {"mod": "AdventureBackpacks", "act": "Переключить светлячка (КОНФЛИКТ!)", "ctx": "Travel", "cfg": "vapok.mods.adventurebackpacks.cfg [Wisplight Client Settings]"}], "P": [{"mod": "QuickStackStore", "act": "Быстрая укладка в сундуки", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [2.1 - Quick Stacking]"}, {"mod": "ComfyGizmo", "act": "Выбрать целевую деталь (КОНФЛИКТ!)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] selectTargetPieceKey"}], "O": [{"mod": "QuickStackStore", "act": "Сортировка сундука/инвентаря", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [4 - Sorting] SortKeybind"}], "I": [{"mod": "AdventureBackpacks", "act": "Открыть рюкзак", "ctx": "Inventory", "cfg": "vapok.mods.adventurebackpacks.cfg [Local Config] Open Backpack"}], "C": [{"mod": "Ваниль", "act": "Переключение ходьбы / шага", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "RecipePinner", "act": "Закрепить рецепт (КОНФЛИКТ с ванилью!)", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyPin"}], "V": [{"mod": "Ваниль", "act": "Автоподбор предметов", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ComfyGizmo", "act": "Сбросить угол детали (КОНФЛИКТ с ванилью!)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] resetRotationKey"}], "X": [{"mod": "Ваниль", "act": "Сесть", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "Recycle_N_Reclaim", "act": "Модификатор пометки мусора", "ctx": "Inventory", "cfg": "Azumatt.Recycle_N_Reclaim.cfg"}], "Z": [{"mod": "Ваниль", "act": "Скрытность (присесть)", "ctx": "Vanilla", "cfg": "Valheim"}], "BackQuote": [{"mod": "ComfyGizmo", "act": "Смена режима вращения", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] changeRotationMode"}, {"mod": "RecipePinner", "act": "Список сбора ресурсов (КОНФЛИКТ!)", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyGatheringList"}], "Backslash": [{"mod": "RecipePinner", "act": "Счётчик закреплённых рецептов", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyPinCount"}], "CapsLock": [{"mod": "ExtraSnaps", "act": "Manual+ привязка (ЛОМАЕТ РЕГИСТР ЧАТА!)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "Tab": [{"mod": "Ваниль", "act": "Инвентарь / крафт", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "Pinnacle", "act": "Панель списка меток (ломала инвентарь!)", "ctx": "Travel", "cfg": "redseiko.valheim.pinnacle.cfg"}], "M": [{"mod": "Ваниль", "act": "Карта мира", "ctx": "Vanilla", "cfg": "Valheim"}], "Space": [{"mod": "Ваниль", "act": "Прыжок", "ctx": "Vanilla", "cfg": "Valheim"}], "Delete": [{"mod": "QuickStackStore", "act": "Удалить предмет (корзина)", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [5 - Trashing] TrashKeybind"}, {"mod": "Recycle_N_Reclaim", "act": "Разобрать/удалить предмет", "ctx": "Inventory", "cfg": "Azumatt.Recycle_N_Reclaim.cfg"}], "PageUp": [{"mod": "ComfyGizmo", "act": "Увеличить шаг деления угла", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}], "PageDown": [{"mod": "ComfyGizmo", "act": "Уменьшить шаг деления угла", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}], "F1": [{"mod": "ConfigurationManager", "act": "Открыть настройки модов", "ctx": "CameraUI", "cfg": "_shudnal.ConfigurationManager.cfg"}], "F2": [{"mod": "Ваниль", "act": "Сеть и список игроков", "ctx": "Vanilla", "cfg": "Valheim"}], "F3": [{"mod": "ExtraSnaps", "act": "Manual Snap Mode (риск ванильного Ctrl+F3!)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "F4": [{"mod": "ExtraSnaps", "act": "Grid Snap Mode (СМЕРТЕЛЬНЫЙ Alt+F4 с Gizmo!)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "F5": [{"mod": "Ваниль", "act": "Консоль разработчика", "ctx": "Vanilla", "cfg": "Valheim"}], "F8": [{"mod": "Свободно", "act": "Резерв (в режиме Grid: шаг сетки)", "ctx": "CameraUI", "cfg": "Valheim"}], "LMB": [{"mod": "Ваниль", "act": "Атака / построить", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ZenRedecorate", "act": "Взять мебель (с Ctrl)", "ctx": "Building", "cfg": "ZenDragon.ZenRedecorate.cfg"}], "RMB": [{"mod": "Ваниль", "act": "Блок / меню стройки", "ctx": "Vanilla", "cfg": "Valheim"}], "MMB": [{"mod": "Ваниль", "act": "Разобрать / спецатака", "ctx": "Vanilla", "cfg": "Valheim"}], "Wheel": [{"mod": "Ваниль", "act": "Зум / поворот детали", "ctx": "Vanilla", "cfg": "Valheim"}], "Shift": [{"mod": "Ваниль", "act": "Спринт / свободное размещение", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ComfyGizmo", "act": "Вращение по оси X (с колесом)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}, {"mod": "ExtraSnaps", "act": "Обратный цикл точек привязки", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}, {"mod": "AAA_Crafting", "act": "Шаг крафта x10", "ctx": "Inventory", "cfg": "Azumatt.AzuAntiArthriticCrafting.cfg"}], "Ctrl": [{"mod": "Ваниль", "act": "AltPlace / присесть", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ZenRedecorate", "act": "Модификатор режима декора", "ctx": "Building", "cfg": "ZenDragon.ZenRedecorate.cfg"}, {"mod": "AAA_Crafting", "act": "Макс. количество крафта / минус", "ctx": "Inventory", "cfg": "Azumatt.AzuAntiArthriticCrafting.cfg"}], "Alt": [{"mod": "Ваниль", "act": "Alt-модификатор", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ComfyGizmo", "act": "Вращение по оси Z (с колесом)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}, {"mod": "QuickStackStore", "act": "Пометить избранным", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg"}], "G": [{"mod": "QuickPing", "act": "Пинг всего подряд (PingEverything)", "ctx": "Travel", "cfg": "com.atopy.plugins.quickping.cfg"}], "T": [{"mod": "QuickPing", "act": "Быстрый пинг (Ping)", "ctx": "Travel", "cfg": "com.atopy.plugins.quickping.cfg"}]}, "after": {"W": [{"mod": "Ваниль", "act": "Движение вперёд", "ctx": "Vanilla", "cfg": "Valheim"}], "A": [{"mod": "Ваниль", "act": "Движение влево (ОСВОБОЖДЕНА!)", "ctx": "Vanilla", "cfg": "Valheim"}], "S": [{"mod": "Ваниль", "act": "Движение назад", "ctx": "Vanilla", "cfg": "Valheim"}], "D": [{"mod": "Ваниль", "act": "Движение вправо", "ctx": "Vanilla", "cfg": "Valheim"}], "E": [{"mod": "Ваниль", "act": "Взаимодействие / ванильная точка стыка", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "JustSleep", "act": "Занять кровать (контекстно)", "ctx": "Interaction", "cfg": "shudnal.JustSleep.cfg [Hotkey - Claim] Hotkey"}], "Q": [{"mod": "Ваниль", "act": "Автобег / ванильная точка стыка", "ctx": "Vanilla", "cfg": "Valheim"}], "R": [{"mod": "Ваниль", "act": "Убрать / достать оружие (ОСВОБОЖДЕНА от OdinHorse!)", "ctx": "Vanilla", "cfg": "Valheim"}], "F": [{"mod": "AAA_Crafting", "act": "Избранный рецепт", "ctx": "Inventory", "cfg": "Azumatt.AzuAntiArthriticCrafting.cfg [4 - Keys] Favorite Toggle"}], "H": [{"mod": "HipLantern", "act": "Вкл/выкл набедренный фонарь (вне стройки)", "ctx": "Travel", "cfg": "shudnal.HipLantern.cfg [General] Toggle lantern shortcut"}, {"mod": "ZenRedecorate", "act": "Удерживать + ЛКМ: перенести мебель/сундук (при молотке)", "ctx": "Building", "cfg": "ZenDragon.ZenRedecorate.cfg [Input] Mode Select Modifier Key"}], "J": [{"mod": "AdventureBackpacks", "act": "Переключить светлячка (Wisplight)", "ctx": "Travel", "cfg": "vapok.mods.adventurebackpacks.cfg [Wisplight Client Settings]"}], "B": [{"mod": "Build Camera", "act": "Свободная камера стройки", "ctx": "Building", "cfg": "Azumatt.BuildCameraCHE.cfg [Hotkeys] Toggle build mode"}], "N": [{"mod": "ComfyGizmo", "act": "Копировать угол целевой детали", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] selectTargetPieceKey"}], "Y": [{"mod": "OdinHorse", "act": "Ждать здесь (безопасно, Quickdrop убран на Ctrl+Y!)", "ctx": "Travel", "cfg": "Raelaziel.OdinHorse.cfg [Hotkeys] Wait Here Key"}], "U": [{"mod": "OdinHorse", "act": "Седельные сумки лошади", "ctx": "Inventory", "cfg": "Raelaziel.OdinHorse.cfg [Hotkeys] Saddlebags Key"}], "I": [{"mod": "AdventureBackpacks", "act": "Открыть рюкзак", "ctx": "Inventory", "cfg": "vapok.mods.adventurebackpacks.cfg [Local Config] Open Backpack"}], "O": [{"mod": "QuickStackStore", "act": "Сортировка сундука/инвентаря", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [4 - Sorting] SortKeybind"}], "P": [{"mod": "QuickStackStore", "act": "Быстрая укладка в сундуки", "ctx": "Inventory", "cfg": "goldenrevolver.quick_stack_store.cfg [2.1 - Quick Stacking]"}], "C": [{"mod": "Ваниль", "act": "Шаг / ходьба (вне Build Camera)", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "Build Camera", "act": "Спуск камеры строительства вниз", "ctx": "Building", "cfg": "ValheimRuCloudBridge BuildControlsPatcher"}], "V": [{"mod": "Ваниль", "act": "Автоподбор предметов (ОСВОБОЖДЕНА!)", "ctx": "Vanilla", "cfg": "Valheim"}], "X": [{"mod": "Ваниль", "act": "Сесть", "ctx": "Vanilla", "cfg": "Valheim"}], "Z": [{"mod": "Ваниль", "act": "Скрытность (присесть)", "ctx": "Vanilla", "cfg": "Valheim"}], "BackQuote": [{"mod": "ComfyGizmo", "act": "Смена режима вращения", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] changeRotationMode"}], "Semicolon": [{"mod": "RecipePinner", "act": "Список сбора ресурсов", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyGatheringList"}], "Backslash": [{"mod": "RecipePinner", "act": "Счётчик закреплённых рецептов", "ctx": "Inventory", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyPinCount"}], "Tab": [{"mod": "Ваниль", "act": "Инвентарь / крафт", "ctx": "Vanilla", "cfg": "Valheim"}], "M": [{"mod": "Ваниль", "act": "Карта мира", "ctx": "Vanilla", "cfg": "Valheim"}], "Space": [{"mod": "Ваниль", "act": "Прыжок", "ctx": "Vanilla", "cfg": "Valheim"}], "PageUp": [{"mod": "ComfyGizmo", "act": "Увеличить шаг деления угла", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}], "PageDown": [{"mod": "ComfyGizmo", "act": "Уменьшить шаг деления угла", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg"}], "F1": [{"mod": "ConfigurationManager", "act": "Открыть настройки модов", "ctx": "CameraUI", "cfg": "_shudnal.ConfigurationManager.cfg"}], "F2": [{"mod": "Ваниль", "act": "Сеть и список игроков", "ctx": "Vanilla", "cfg": "Valheim"}], "F5": [{"mod": "Ваниль", "act": "Консоль разработчика", "ctx": "Vanilla", "cfg": "Valheim"}], "F6": [{"mod": "ExtraSnaps", "act": "Manual Snap Mode (ручной снайпер; база - чистые ванильные точки)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "F7": [{"mod": "ExtraSnaps", "act": "Manual+ Snap Mode (доп. выбор цели; по умолчанию выключен)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "F8": [{"mod": "ExtraSnaps", "act": "Шаг сетки привязки: 1 м / 0.5 м (в режиме Grid)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg [2 - Manual Snapping] Cycle Grid Snap Precision"}], "F9": [{"mod": "AzuHoverStats", "act": "Вкл/выкл всплывающие подсказки", "ctx": "CameraUI", "cfg": "Azumatt.AzuHoverStats.cfg [1 - General] Disable All Visuals"}], "F10": [{"mod": "RecipePinner", "act": "Показать/скрыть оверлей рецептов", "ctx": "CameraUI", "cfg": "com.Kadrio.RecipePinner.cfg [02 - Controls] HotkeyToggleVisibility"}], "F11": [{"mod": "ExtraSnaps", "act": "Grid Snap Mode (НЕТ риска Alt+F4!)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg"}], "LMB": [{"mod": "Ваниль", "act": "Атака / построить", "ctx": "Vanilla", "cfg": "Valheim"}], "RMB": [{"mod": "Ваниль", "act": "Блок / меню стройки", "ctx": "Vanilla", "cfg": "Valheim"}], "MMB": [{"mod": "Ваниль", "act": "Разобрать / спецатака", "ctx": "Vanilla", "cfg": "Valheim"}], "Wheel": [{"mod": "Ваниль", "act": "Зум / поворот детали", "ctx": "Vanilla", "cfg": "Valheim"}], "Shift": [{"mod": "Ваниль", "act": "Бег / Без привязки (AltPlace)", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "TerrainTools", "act": "Радиус кисти Мотыги/Культиватора (+ Колесо)", "ctx": "Building", "cfg": "Searica.Valheim.TerrainTools.cfg [2 - Radius] Adjust Radius Key"}, {"mod": "ExtraSnaps", "act": "Обратный перебор точек стыка", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg [2 - Manual Snapping] Reverse Cycling Direction"}], "Ctrl": [{"mod": "Ваниль", "act": "Присесть", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ComfyGizmo", "act": "Ось X (+ Колесо мыши)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] xRotationKey"}, {"mod": "Build Camera", "act": "В Build Camera спуск перенесён на C (Ctrl свободен для Gizmo)", "ctx": "Building", "cfg": "Valheim_Build_Camera.Utils"}], "Alt": [{"mod": "Ваниль", "act": "Alt-модификатор", "ctx": "Vanilla", "cfg": "Valheim"}, {"mod": "ComfyGizmo", "act": "Ось Z (+ Колесо мыши)", "ctx": "Building", "cfg": "bruce.valheim.comfymods.gizmo.cfg [Keys] zRotationKey"}, {"mod": "TerrainTools", "act": "Плавность кисти Мотыги/Культиватора (+ Колесо)", "ctx": "Building", "cfg": "Searica.Valheim.TerrainTools.cfg [3 - Sharpness] Adjust Sharpness Key"}], "K": [{"mod": "TimedTorchesStayLit", "act": "Режим факела (ON/OFF/TIMER)", "ctx": "Building", "cfg": "Tastychickenlegs.TimedTorchesStayLit.cfg"}], "T": [{"mod": "QuickPing", "act": "Быстрый пинг места/существа", "ctx": "Travel", "cfg": "com.atopy.plugins.quickping.cfg"}], "G": [{"mod": "Ваниль", "act": "Радиальное меню Valheim 1.0 (освобождено от ZenRedecorate)", "ctx": "Vanilla", "cfg": "Valheim 1.0"}], "LeftBracket": [{"mod": "ExtraSnaps", "act": "Перебор точек стыка детали [ (рус. Х)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg [2 - Manual Snapping] Iterate Placing Piece Snap Points"}], "RightBracket": [{"mod": "ExtraSnaps", "act": "Перебор точек стыка цели ] (рус. Ъ)", "ctx": "Building", "cfg": "Searica.Valheim.ExtraSnapPointsMadeEasy.cfg [2 - Manual Snapping] Iterate Targeted Piece Points"}]}, "combos": {"before": [{"key": "Shift + PageUp", "conflict": true, "items": [{"mod": "AAA_Crafting", "act": "Toggle RecipeUI"}, {"mod": "FirstPersonMode", "act": "Raise FOV"}]}, {"key": "Shift + PageDown", "conflict": false, "items": [{"mod": "FirstPersonMode", "act": "Lower FOV"}]}, {"key": "Shift + H", "conflict": false, "items": [{"mod": "FirstPersonMode", "act": "Вид от 1-го лица"}]}, {"key": "Alt + H", "conflict": false, "items": [{"mod": "HipLantern", "act": "Режим тепла"}]}, {"key": "Shift + E", "conflict": false, "items": [{"mod": "JustSleep", "act": "Спать на кровати"}]}, {"key": "Ctrl + F1", "conflict": false, "items": [{"mod": "ConfigurationManager", "act": "Сброс позиции"}]}, {"key": "Shift + F1", "conflict": false, "items": [{"mod": "ConfigurationManager", "act": "Сброс масштаба"}]}, {"key": "Alt + F4", "conflict": true, "items": [{"mod": "Windows + ExtraSnaps", "act": "ЗАКРЫТИЕ ИГРЫ при удержании оси Z Gizmo!"}]}, {"key": "Ctrl + F3", "conflict": true, "items": [{"mod": "Ваниль + ExtraSnaps", "act": "Скрытие HUD при AltPlace!"}]}, {"key": "Alt + H (конфликт)", "conflict": true, "items": [{"mod": "HipLantern", "act": "Режим тепла фонаря"}, {"mod": "VNEI", "act": "Открыть энциклопедию предметов"}]}, {"key": "Alt + C", "conflict": true, "items": [{"mod": "RecipePinner", "act": "Закрепить рецепт"}, {"mod": "HUDCompass", "act": "Показать/скрыть компас"}]}, {"key": "LeftAlt (конфликт)", "conflict": true, "items": [{"mod": "DodgeShortcut", "act": "Кувырок (перехват модификатора!)"}, {"mod": "Gizmo / QSS / BetterArchery", "act": "Ось Z / Избранное / Колчан"}]}], "after": [{"key": "Ctrl + PageUp", "conflict": false, "items": [{"mod": "AAA_Crafting", "act": "Toggle RecipeUI"}]}, {"key": "Shift + PageUp", "conflict": false, "items": [{"mod": "FirstPersonMode", "act": "Raise FOV"}]}, {"key": "Shift + PageDown", "conflict": false, "items": [{"mod": "FirstPersonMode", "act": "Lower FOV"}]}, {"key": "Shift + H", "conflict": false, "items": [{"mod": "FirstPersonMode", "act": "Вид от 1-го лица"}]}, {"key": "Alt + H", "conflict": false, "items": [{"mod": "HipLantern", "act": "Режим тепла"}]}, {"key": "Shift + V", "conflict": false, "items": [{"mod": "ComfyGizmo", "act": "Сбросить угол детали"}]}, {"key": "Ctrl + Y", "conflict": false, "items": [{"mod": "AdventureBackpacks", "act": "Сбросить рюкзак (защита!)"}]}, {"key": "Alt + R", "conflict": false, "items": [{"mod": "OdinHorse", "act": "Снять броню с коня (защита!)"}]}, {"key": "Alt + C", "conflict": false, "items": [{"mod": "RecipePinner", "act": "Закрепить рецепт"}]}, {"key": "Alt + X", "conflict": false, "items": [{"mod": "RecipePinner", "act": "Открепить рецепт"}]}, {"key": "H + ЛКМ", "conflict": false, "items": [{"mod": "ZenRedecorate", "act": "Переставить мебель/сундук (при молотке; G оставлена Радиальному меню)"}]}, {"key": "Shift + E", "conflict": false, "items": [{"mod": "JustSleep", "act": "Спать на кровати"}]}, {"key": "Ctrl + F1", "conflict": false, "items": [{"mod": "ConfigurationManager", "act": "Сброс позиции"}]}, {"key": "Shift + F1", "conflict": false, "items": [{"mod": "ConfigurationManager", "act": "Сброс масштаба"}]}, {"key": "Mouse3", "conflict": false, "items": [{"mod": "DodgeShortcut", "act": "Кувырок в сторону движения"}]}, {"key": "Mouse1 (лук)", "conflict": false, "items": [{"mod": "BetterArchery", "act": "Зум прицела / отмена натяжения ПКМ"}]}, {"key": "Alt + K", "conflict": false, "items": [{"mod": "HUDCompass", "act": "Показать / скрыть компас"}]}, {"key": "Alt + G", "conflict": false, "items": [{"mod": "QuickPing", "act": "Пинг всего объекта на карту"}]}, {"key": "Alt + T", "conflict": false, "items": [{"mod": "QuickPing", "act": "Пинг с выбором названия и иконки"}]}, {"key": "Alt + M", "conflict": false, "items": [{"mod": "Pinnacle", "act": "Список меток на карте"}]}, {"key": "Alt + V", "conflict": false, "items": [{"mod": "VNEI", "act": "Энциклопедия предметов и рецептов"}]}, {"key": "Ctrl + R", "conflict": false, "items": [{"mod": "VNEI", "act": "Показать рецепт предмета"}]}, {"key": "Shift + СКМ", "conflict": false, "items": [{"mod": "Ваниль", "act": "Скопировать деталь под прицелом (пипетка)"}]}, {"key": "Ctrl + ПКМ", "conflict": false, "items": [{"mod": "ZenUseItem", "act": "Применить предмет из сумки сразу на объект мира перед прицелом без панели 1-8"}]}, {"key": "СКМ по щиту (Tab)", "conflict": false, "items": [{"mod": "ShieldMeBruh", "act": "1 раз отметить боевой щит для автовозврата (и СКМ по топору, чтобы не брать щит с ним)"}]}, {"key": "Alt + Z", "conflict": false, "items": [{"mod": "RequipMe", "act": "Быстро вернуть экипировку"}]}, {"key": "Ctrl + X", "conflict": false, "items": [{"mod": "Recycle_N_Reclaim", "act": "Модификатор пометки (выкл. по Delete)"}]}, {"key": "Ctrl + Z", "conflict": false, "items": [{"mod": "Recycle_N_Reclaim", "act": "Отменить последнюю разборку"}]}, {"key": "Shift + Left/Right", "conflict": false, "items": [{"mod": "TeleportCreatures", "act": "Режим союзников в портале"}]}, {"key": "Ctrl + Колесо", "conflict": false, "items": [{"mod": "ComfyGizmo", "act": "Вращение по оси X (защита камеры в Build Camera)"}]}, {"key": "Alt + Колесо", "conflict": false, "items": [{"mod": "ComfyGizmo / TerrainTools", "act": "Ось Z (молоток) или плавность кисти (мотыга)"}]}, {"key": "Shift + Колесо", "conflict": false, "items": [{"mod": "TerrainTools", "act": "Радиус кисти Мотыги и Культиватора"}]}]}};
+const CTX_LABELS = {
+  Building: 'Стройка',
+  Inventory: 'Инвентарь и крафт',
+  Travel: 'Путешествия и свет',
+  CameraUI: 'Камера и UI',
+  Interaction: 'Взаимодействие',
+  Vanilla: 'Ваниль'
+};
+
+// Реальная раскладка по текущему профилю Gale ValheimServer (обновление сборки 1.4).
+const KEY_MAP = {
+  W: [{ mod: 'Ваниль', act: 'Движение вперёд', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
+  A: [{ mod: 'Ваниль', act: 'Движение влево', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
+  S: [{ mod: 'Ваниль', act: 'Движение назад', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
+  D: [{ mod: 'Ваниль', act: 'Движение вправо', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
+  E: [
+    { mod: 'Ваниль', act: 'Взаимодействовать, подобрать предмет или открыть портал (XPortal)', ctx: 'Vanilla', note: 'В мире; в XPortal открывается компактное окно' },
+    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4)' }
+  ],
+  Q: [
+    { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' },
+    { mod: 'Zen_ModLib', act: 'Альтернативное взаимодействие', ctx: 'Interaction', note: 'Контекстное действие для совместимых объектов' }
+  ],
+  R: [{ mod: 'Ваниль', act: 'Убрать или достать оружие и щит', ctx: 'Vanilla', note: 'В мире' }],
+  T: [{ mod: 'QuickPing', act: 'Быстрый пинг точки по направлению взгляда', ctx: 'Travel', note: 'Метка сразу отображается на карте' }],
+  Y: [{ mod: 'OdinHorse', act: 'Команда лошади «Ждать здесь»', ctx: 'Travel', note: 'Удерживать при взаимодействии с приручённой лошадью' }],
+  U: [{ mod: 'OdinHorse', act: 'Открыть седельные сумки лошади', ctx: 'Inventory', note: 'Удерживать при взаимодействии с осёдланной лошадью' }],
+  I: [{ mod: 'AdventureBackpacks', short: 'Рюкзак', act: 'Открыть инвентарь рюкзака', ctx: 'Inventory', note: 'Когда рюкзак надет на персонажа' }],
+  O: [{ mod: 'QuickStackStore', short: 'QSS', act: 'Сортировка сундука или инвентаря', ctx: 'Inventory', note: 'При открытом сундуке сортирует сундук' }],
+  P: [{ mod: 'QuickStackStore', short: 'QSS', act: 'Быстрая укладка совпадающих предметов в сундуки', ctx: 'Inventory', note: 'В открытый сундук или в ближайшие вокруг' }],
+  F: [{ mod: 'AAA_Crafting', short: 'AAA Craft', act: 'Переключить фильтр избранных рецептов', ctx: 'Inventory', note: 'В окне крафта и верстака' }],
+  G: [
+    { mod: 'Ваниль', act: 'Радиальное меню Valheim 1.0', ctx: 'Vanilla', note: 'Быстрый доступ к действиям' },
+    { mod: 'QuickPing', act: 'Добавить метку на карту для объекта под прицелом', ctx: 'Travel', note: 'Функция PingEverything в текущем конфиге' }
+  ],
+  H: [
+    { mod: 'HipLantern', act: 'Включить или выключить набедренный фонарь', ctx: 'Travel', note: 'Вне режима переноса постройки' },
+    { mod: 'ZenRedecorate', act: 'Удерживать + ЛКМ: перенести мебель, станок или сундук', ctx: 'Building', note: 'С молотком в руках; работает даже при нулевой выносливости' }
+  ],
+  J: [{ mod: 'AdventureBackpacks', short: 'Светлячок', act: 'Включить или выключить светлячка рюкзака (Wisplight)', ctx: 'Travel', note: 'В мире' }],
+  K: [{ mod: 'TimedTorchesStayLit', short: 'Факелы', act: 'Переключить режим факела (ON / OFF / TIMER)', ctx: 'Building', note: 'При наведении на факел или жаровню' }],
+  Z: [{ mod: 'Ваниль', act: 'Присесть / скрытность', ctx: 'Vanilla', note: 'В мире' }],
+  X: [{ mod: 'Ваниль', act: 'Сесть на землю', ctx: 'Vanilla', note: 'В мире' }],
+  C: [
+    { mod: 'Ваниль', act: 'Переключить шаг и бег', ctx: 'Vanilla', note: 'Вне свободной камеры стройки' },
+    { mod: 'Build Camera', act: 'Опустить камеру строительства вниз', ctx: 'Building', note: 'Только в режиме свободной камеры (B)' }
+  ],
+  V: [{ mod: 'Ваниль', act: 'Переключить автоподбор предметов', ctx: 'Vanilla', note: 'В мире' }],
+  B: [{ mod: 'Build Camera', act: 'Включить или выключить свободную камеру стройки', ctx: 'Building', note: 'Вверх Space, вниз C, дальность от верстака 100 м' }],
+  N: [{ mod: 'ComfyGizmo', act: 'Выбрать целевую деталь для копирования угла', ctx: 'Building', note: 'Только в режиме строительства' }],
+  M: [{ mod: 'Ваниль', act: 'Открыть или закрыть карту мира', ctx: 'Vanilla', note: 'В мире' }],
+  BackQuote: [{ mod: 'ComfyGizmo', short: 'Gizmo', act: 'Сменить режим 3D-вращения детали', ctx: 'Building', note: 'Только в режиме строительства' }],
+  Tab: [{ mod: 'Ваниль', act: 'Открыть инвентарь и крафт (внутри есть вкладка VNEI)', ctx: 'Vanilla', note: 'VNEI закреплён вкладкой прямо в окне крафта' }],
+  Space: [
+    { mod: 'Ваниль', act: 'Прыжок', ctx: 'Vanilla', note: 'В мире' },
+    { mod: 'Build Camera', act: 'Поднять камеру строительства вверх', ctx: 'Building', note: 'Только в режиме свободной камеры (B)' }
+  ],
+  LeftBracket: [{ mod: 'ExtraSnaps', act: 'Перебор точек привязки на ставящейся детали', ctx: 'Building', note: 'Работает в EN [ и RU раскладке Х' }],
+  RightBracket: [{ mod: 'ExtraSnaps', act: 'Перебор точек привязки на целевой детали', ctx: 'Building', note: 'Работает в EN ] и RU раскладке Ъ' }],
+  PageUp: [{ mod: 'ComfyGizmo', act: 'Увеличить точность (число делений угла)', ctx: 'Building', note: 'Только в режиме строительства' }],
+  PageDown: [{ mod: 'ComfyGizmo', act: 'Уменьшить точность (число делений угла)', ctx: 'Building', note: 'Только в режиме строительства' }],
+  ArrowLeft: [{ mod: 'VNEI', act: 'Вернуться назад по истории просмотренных предметов', ctx: 'Inventory', note: 'Только при открытом окне VNEI' }],
+  ArrowRight: [{ mod: 'VNEI', act: 'Перейти вперёд по истории просмотренных предметов', ctx: 'Inventory', note: 'Только при открытом окне VNEI' }],
+  F1: [{ mod: '01. Настройки сборки (RuCloudBridge)', short: 'Настройки', act: 'Открыть настройки модов и 12 переключателей UI-модов сборки', ctx: 'CameraUI', note: 'Личные правки сохраняются отдельно и переживают обновления в Gale' }],
+  F2: [{ mod: 'Ваниль', act: 'Информация о сети и список игроков', ctx: 'Vanilla', note: 'Системное окно Valheim' }],
+  F5: [{ mod: 'Ваниль', act: 'Консоль разработчика', ctx: 'Vanilla', note: 'Если запущена с поддержкой консоли' }],
+  F6: [{ mod: 'ExtraSnaps', act: 'Включить режим ручной привязки (Manual)', ctx: 'Building', note: 'Базовые точки без лишнего шума' }],
+  F7: [{ mod: 'ExtraSnaps', act: 'Включить расширенный режим привязки (Manual+)', ctx: 'Building', note: 'Дополнительный выбор целевых точек' }],
+  F8: [{ mod: 'ExtraSnaps', act: 'Переключить шаг сетки (1 м / 0.5 м)', ctx: 'Building', note: 'Работает в режиме привязки по сетке (Grid)' }],
+  F9: [{ mod: 'AzuHoverStats', short: 'Подсказки', act: 'Показать или скрыть расширенные подсказки при наведении', ctx: 'CameraUI', note: 'В мире' }],
+  F11: [{ mod: 'ExtraSnaps', act: 'Включить режим привязки по сетке (Grid)', ctx: 'Building', note: 'Шаг регулируется клавишей F8' }],
+  Shift: [
+    { mod: 'Ваниль', act: 'Спринт / свободное размещение детали без привязки', ctx: 'Vanilla', note: 'В мире и при стройке' },
+    { mod: 'ExtraSnaps', act: 'Обратный перебор точек стыка и шага сетки', ctx: 'Building', note: 'Удерживать при нажатии [ / ] или F8' },
+    { mod: 'TerrainTools', act: 'Изменение радиуса кисти мотыги и культиватора (+ колесо)', ctx: 'Building', note: 'Только с инструментом для земли' },
+    { mod: 'Sailing', act: 'Подтолкнуть корабль', ctx: 'Travel', note: 'Модификатор толкания лодки (Smoothbrain-Sailing)' },
+    { mod: 'AAA_Crafting', act: 'Изменение количества крафта шагом x10 (+ колесо)', ctx: 'Inventory', note: 'При наведении на поле количества в окне крафта' },
+    { mod: 'BetterCartographyTable', act: 'Модификатор для общих и гильдейских меток на столе', ctx: 'Interaction', note: 'При работе со столом картографа' }
+  ],
+  Ctrl: [
+    { mod: 'Ваниль', act: 'Альтернативное размещение (AltPlace)', ctx: 'Vanilla', note: 'В режиме стройки' },
+    { mod: 'ComfyGizmo', act: 'Вращение по оси X (+ колесо мыши)', ctx: 'Building', note: 'Свободно работает внутри Build Camera' },
+    { mod: 'AAA_Crafting', act: 'Макс. количество (+ колесо) или кнопка минус на рецепте', ctx: 'Inventory', note: 'В окне крафта' }
+  ],
+  Alt: [
+    { mod: 'Ваниль', act: 'Клавиша-модификатор сочетаний', ctx: 'Vanilla', note: 'Используется модами вместе с другими кнопками' },
+    { mod: 'ComfyGizmo', act: 'Вращение по оси Z (+ колесо мыши)', ctx: 'Building', note: 'Только в режиме строительства' },
+    { mod: 'TerrainTools', act: 'Изменение плавности / жёсткости кисти (+ колесо)', ctx: 'Building', note: 'Только с мотыгой или культиватором' },
+    { mod: 'QuickStackStore', act: 'Пометить предмет избранным (ЛКМ / ПКМ)', ctx: 'Inventory', note: 'Защищает от быстрой укладки и сортировки' },
+    { mod: 'ZenUseItem', act: 'Модификатор для применения предмета с панели 1-8', ctx: 'Interaction', note: 'Защита от случайной установки оружия на стойки' }
+  ],
+  RightAlt: [
+    { mod: 'QuickStackStore', short: 'QSS', act: 'Пометить предмет избранным (ЛКМ / ПКМ)', ctx: 'Inventory', note: 'Дублирующий модификатор избранного' }
+  ],
+  LMB: [{ mod: 'Ваниль', act: 'Атака / установить постройку', ctx: 'Vanilla', note: 'В мире и в режиме стройки' }],
+  RMB: [
+    { mod: 'Ваниль', act: 'Блок / открыть меню стройки молотком', ctx: 'Vanilla', note: 'В мире' },
+    { mod: 'BetterArchery', act: 'Зум прицела и отмена натяжения тетивы', ctx: 'Interaction', note: 'Только при натянутом луке' }
+  ],
+  MMB: [
+    { mod: 'Ваниль', act: 'Спецатака / разобрать постройку молотком', ctx: 'Vanilla', note: 'В мире и в режиме стройки' },
+    { mod: 'VNEI', act: 'Удалить предмет из списка недавних', ctx: 'Inventory', note: 'Только в окне VNEI' },
+    { mod: 'Recycle_N_Reclaim', act: 'Выкинуть в мусор все отмеченные слоты', ctx: 'Inventory', note: 'Удерживая Ctrl + X в инвентаре' },
+    { mod: 'ShieldMeBruh', act: 'Один раз отметить боевой щит (или топор-исключение)', ctx: 'Inventory', note: 'Нажать СКМ по предмету в открытом инвентаре (Tab)' }
+  ],
+  Wheel: [{ mod: 'Ваниль', act: 'Приближение камеры / поворот детали вокруг оси Y', ctx: 'Vanilla', note: 'С Ctrl / Alt вращает оси X / Z (ComfyGizmo)' }],
+  Mouse3: [{ mod: 'DodgeShortcut', act: 'Быстрый кувырок в сторону движения', ctx: 'Interaction', note: 'Боковая кнопка мыши «Назад»' }]
+};
+
+const COMBOS = [
+  {
+    key: 'H + ЛКМ',
+    ctx: 'Building',
+    items: [{ mod: 'ZenRedecorate', act: 'Перенести мебель, станок или сундук без разборки', note: 'С молотком в руках; работает даже при нулевой выносливости' }]
+  },
+  {
+    key: 'Ctrl + Колесо',
+    ctx: 'Building',
+    items: [
+      { mod: 'ComfyGizmo', act: 'Вращение постройки по оси X', note: 'В режиме стройки и внутри Build Camera' },
+      { mod: 'AAA_Crafting', act: 'Скачок до максимального числа предметов', note: 'Над полем количества в окне крафта' }
+    ]
+  },
+  {
+    key: 'Alt + Колесо',
+    ctx: 'Building',
+    items: [
+      { mod: 'ComfyGizmo', act: 'Вращение постройки по оси Z', note: 'С молотком в руках' },
+      { mod: 'TerrainTools', act: 'Плавность / жёсткость кисти земли', note: 'С мотыгой или культиватором' }
+    ]
+  },
+  {
+    key: 'Shift + Колесо',
+    ctx: 'Building',
+    items: [
+      { mod: 'TerrainTools', act: 'Радиус кисти мотыги и культиватора', note: 'С инструментом для земли' },
+      { mod: 'AAA_Crafting', act: 'Изменение количества крафта шагом x10', note: 'Над полем количества в окне крафта' }
+    ]
+  },
+  {
+    key: 'Shift + V',
+    ctx: 'Building',
+    items: [{ mod: 'ComfyGizmo', act: 'Сбросить наклон выбранной оси в 0', note: 'Не задевает переключатель автоподбора (V)' }]
+  },
+  {
+    key: 'Shift + СКМ',
+    ctx: 'Vanilla',
+    items: [{ mod: 'Ваниль', act: 'Скопировать деталь под прицелом (пипетка)', note: 'В режиме стройки' }]
+  },
+  {
+    key: 'Ctrl + PgUp',
+    ctx: 'Inventory',
+    items: [{ mod: 'AAA_Crafting', act: 'Показать или скрыть дополнительную панель рецептов', note: 'В окне крафта' }]
+  },
+  {
+    key: 'Ctrl + R',
+    ctx: 'Inventory',
+    items: [{ mod: 'VNEI', act: 'Открыть рецепт предмета под курсором', note: 'Работает в инвентаре и самом справочнике VNEI' }]
+  },
+  {
+    key: 'Ctrl + Y',
+    ctx: 'Inventory',
+    items: [{ mod: 'AdventureBackpacks', act: 'Быстро сбросить рюкзак на землю', note: 'Защита от случайного сброса одиночной Y' }]
+  },
+  {
+    key: 'Ctrl + ПКМ',
+    ctx: 'Interaction',
+    items: [{ mod: 'ZenUseItem', act: 'Применить предмет из сумки прямо на объект перед прицелом', note: 'Удобно для алтарей, стоек, мангалов и табличек без панели 1-8' }]
+  },
+  {
+    key: 'Ctrl + X',
+    ctx: 'Inventory',
+    items: [{ mod: 'Recycle_N_Reclaim', act: 'Удерживать + ПКМ по слотам, чтобы пометить мусор', note: 'Затем СКМ удаляет все отмеченные предметы' }]
+  },
+  {
+    key: 'Ctrl + Z',
+    ctx: 'Inventory',
+    items: [{ mod: 'Recycle_N_Reclaim', act: 'Отменить последнюю разборку на вкладке Reclaim', note: 'Работает в течение короткого времени после разборки' }]
+  },
+  {
+    key: 'Alt + клик',
+    ctx: 'Inventory',
+    items: [{ mod: 'QuickStackStore', act: 'Пометить предмет избранным (звёздочка)', note: 'ЛКМ по предмету или ПКМ по слоту в инвентаре' }]
+  },
+  {
+    key: 'Alt + H',
+    ctx: 'Travel',
+    items: [{ mod: 'HipLantern', act: 'Включить или выключить ауру тепла набедренного фонаря', note: 'Для надетого фонаря' }]
+  },
+  {
+    key: 'Alt + R',
+    ctx: 'Travel',
+    items: [{ mod: 'OdinHorse', act: 'Снять броню с лошади', note: 'Удерживать при взаимодействии с лошадью' }]
+  },
+  {
+    key: 'Alt + K',
+    ctx: 'CameraUI',
+    items: [{ mod: 'HUDCompass', act: 'Показать или скрыть компас наверху экрана', note: 'В мире' }]
+  },
+  {
+    key: 'Alt + M',
+    ctx: 'CameraUI',
+    items: [{ mod: 'Pinnacle', act: 'Открыть или закрыть панель списка меток на карте', note: 'В мире и на карте' }]
+  },
+  {
+    key: 'Alt + T',
+    ctx: 'Travel',
+    items: [{ mod: 'QuickPing', act: 'Пинг с выбором названия и иконки метки', note: 'По направлению взгляда' }]
+  },
+  {
+    key: 'Alt + Z',
+    ctx: 'Inventory',
+    items: [{ mod: 'RequipMe', act: 'Быстро вернуть снятую экипировку', note: 'В мире' }]
+  },
+  {
+    key: 'Shift + H',
+    ctx: 'CameraUI',
+    items: [{ mod: 'FirstPersonMode', act: 'Переключить вид от первого и третьего лица', note: 'В мире' }]
+  },
+  {
+    key: 'Shift + PgUp',
+    ctx: 'CameraUI',
+    items: [{ mod: 'FirstPersonMode', act: 'Увеличить угол обзора (FOV)', note: 'Для вида от первого лица' }]
+  },
+  {
+    key: 'Shift + PgDn',
+    ctx: 'CameraUI',
+    items: [{ mod: 'FirstPersonMode', act: 'Уменьшить угол обзора (FOV)', note: 'Для вида от первого лица' }]
+  },
+  {
+    key: 'Shift + E',
+    ctx: 'Interaction',
+    items: [{ mod: 'HUDCompass', act: 'Переименовать корабль или тележку', note: 'При наведении на транспорт' }]
+  },
+  {
+    key: 'Shift + ← / →',
+    ctx: 'Travel',
+    items: [{ mod: 'TeleportCreatures', act: 'Сменить режим переноса приручённых союзников через портал', note: 'Переключение предыдущего / следующего режима' }]
+  },
+  {
+    key: 'Ctrl + F1',
+    ctx: 'CameraUI',
+    items: [{ mod: 'Настройки модов (F1)', act: 'Сбросить позицию и размер окна настроек', note: 'В любой момент' }]
+  },
+  {
+    key: 'Shift + F1',
+    ctx: 'CameraUI',
+    items: [{ mod: 'Настройки модов (F1)', act: 'Сбросить масштаб окна настроек', note: 'В любой момент' }]
+  }
+];
 
 const ROWS = [
   [{id:'Escape',cap:'Esc',w:1.1},{gap:0.5},{id:'F1',cap:'F1'},{id:'F2',cap:'F2'},{id:'F3',cap:'F3'},{id:'F4',cap:'F4'},{gap:0.35},{id:'F5',cap:'F5'},{id:'F6',cap:'F6'},{id:'F7',cap:'F7'},{id:'F8',cap:'F8'},{gap:0.35},{id:'F9',cap:'F9'},{id:'F10',cap:'F10'},{id:'F11',cap:'F11'},{id:'F12',cap:'F12'}],
@@ -510,38 +879,48 @@ const ROWS = [
   [{id:'Tab',cap:'Tab',w:1.4},{id:'Q',cap:'Q'},{id:'W',cap:'W'},{id:'E',cap:'E'},{id:'R',cap:'R'},{id:'T',cap:'T'},{id:'Y',cap:'Y'},{id:'U',cap:'U'},{id:'I',cap:'I'},{id:'O',cap:'O'},{id:'P',cap:'P'},{id:'LeftBracket',cap:'['},{id:'RightBracket',cap:']'},{id:'Backslash',cap:'\\',w:1.3}],
   [{id:'CapsLock',cap:'Caps',w:1.7},{id:'A',cap:'A'},{id:'S',cap:'S'},{id:'D',cap:'D'},{id:'F',cap:'F'},{id:'G',cap:'G'},{id:'H',cap:'H'},{id:'J',cap:'J'},{id:'K',cap:'K'},{id:'L',cap:'L'},{id:'Semicolon',cap:';'},{id:'Quote',cap:"'"},{id:'Return',cap:'Enter',w:1.9}],
   [{id:'Shift',cap:'Shift',w:2.2},{id:'Z',cap:'Z'},{id:'X',cap:'X'},{id:'C',cap:'C'},{id:'V',cap:'V'},{id:'B',cap:'B'},{id:'N',cap:'N'},{id:'M',cap:'M'},{id:'Comma',cap:','},{id:'Period',cap:'.'},{id:'Slash',cap:'/'},{id:'PageUp',cap:'PgUp',w:1.4}],
-  [{id:'Ctrl',cap:'Ctrl',w:1.4},{id:'Win',cap:'Win',w:1.1},{id:'Alt',cap:'Alt',w:1.3},{id:'Space',cap:'Space',w:6.2},{id:'RightAlt',cap:'RAlt',w:1.2},{id:'RCtrl',cap:'RCtrl',w:1.2},{id:'PageDown',cap:'PgDn',w:1.4}]
+  [{id:'Ctrl',cap:'Ctrl',w:1.4},{id:'Win',cap:'Win',w:1.0},{id:'Alt',cap:'Alt',w:1.2},{id:'Space',cap:'Space',w:4.9},{id:'RightAlt',cap:'RAlt',w:1.2},{id:'ArrowLeft',cap:'←',w:0.95},{id:'ArrowRight',cap:'→',w:0.95},{id:'PageDown',cap:'PgDn',w:1.3}]
 ];
+
 const MOUSE_KEYS = [
   {id:'LMB',cap:'ЛКМ (Mouse0)'},
   {id:'RMB',cap:'ПКМ (Mouse1)'},
   {id:'MMB',cap:'СКМ (Mouse2)'},
   {id:'Wheel',cap:'Колёсико'},
-  {id:'M4',cap:'Mouse4'},
-  {id:'M5',cap:'Mouse5'}
+  {id:'Mouse3',cap:'Назад (Mouse3)'},
+  {id:'Mouse4',cap:'Вперёд (Mouse4)'}
 ];
 
-let mode = 'before';
+const KEY_LABEL_MAP = {};
+for (const r of ROWS) {
+  for (const k of r) {
+    if (k.id) KEY_LABEL_MAP[k.id] = k.cap;
+  }
+}
+for (const m of MOUSE_KEYS) KEY_LABEL_MAP[m.id] = m.cap;
+
 let ctxFilter = 'ALL';
-let selectedId = 'B';
+let selectedType = 'key';
+let selectedId = 'H';
+let selectedComboKey = null;
 
-function isConflict(items) {
-  if (mode === 'after') return false;
-  if (!items || items.length < 2) return false;
-  const nonVanilla = items.filter(x => x.mod !== 'Ваниль');
-  const hasVanilla = items.some(x => x.mod === 'Ваниль');
-  if (items.some(x => x.act.includes('КОНФЛИКТ') || x.act.includes('СМЕРТЕЛЬНЫЙ') || x.act.includes('риск'))) return true;
-  if (nonVanilla.length >= 2) return true;
-  if (hasVanilla && nonVanilla.length >= 1) return false;
-  return false;
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function isDangerSingle(items) {
-  if (mode === 'after' || !items) return false;
-  return items.some(x => x.act.includes('СМЕРТЕЛЬНЫЙ') || x.act.includes('ЛОМАЕТ') || x.act.includes('риск'));
+function keyStateClass(items) {
+  if (!items || items.length === 0) return '';
+  if (items.length > 1) return 'state-multi';
+  return items[0].mod === 'Ваниль' ? 'state-vanilla' : 'state-mod';
 }
 
-function renderKeyEl(k, map) {
+function comboMatchesFilter(c) {
+  if (ctxFilter === 'ALL') return true;
+  if (c.ctx === ctxFilter) return true;
+  return c.items.some(it => it.ctx === ctxFilter);
+}
+
+function renderKeyEl(k) {
   const el = document.createElement('div');
   if (k.gap) {
     el.className = 'key gap';
@@ -550,21 +929,14 @@ function renderKeyEl(k, map) {
   }
   el.className = 'key';
   if (k.w) el.style.setProperty('--w', k.w);
-  const items = map[k.id] || [];
-  let state = '';
-  if (items.length > 0) {
-    if (isConflict(items) || isDangerSingle(items)) state = 'state-conflict';
-    else if (items.every(x => x.mod === 'Ваниль')) state = 'state-vanilla';
-    else state = 'state-clean';
-  }
-  if (ctxFilter !== 'ALL' && items.length > 0) {
-    const match = items.some(x => x.ctx === ctxFilter);
+  const items = KEY_MAP[k.id] || [];
+  let state = keyStateClass(items);
+  if (ctxFilter !== 'ALL') {
+    const match = items.length > 0 && items.some(x => x.ctx === ctxFilter);
     if (!match) state += ' state-dim';
-  } else if (ctxFilter !== 'ALL' && items.length === 0) {
-    state += ' state-dim';
   }
-  if (state) el.className += ' ' + state;
-  if (selectedId === k.id) el.className += ' selected';
+  if (state) el.className += ' ' + state.trim();
+  if (selectedType === 'key' && selectedId === k.id) el.className += ' selected';
 
   const cap = document.createElement('div');
   cap.className = 'cap';
@@ -579,74 +951,121 @@ function renderKeyEl(k, map) {
   }
   const sub = document.createElement('div');
   sub.className = 'sub';
-  sub.textContent = items.length > 0 ? items[0].mod : '';
+  sub.textContent = items.length > 0 ? (items[0].short || items[0].mod) : '';
   el.appendChild(sub);
 
-  el.onclick = () => selectKey(k.id, k.cap);
+  el.onclick = () => selectKey(k.id);
   return el;
 }
 
 function render() {
-  const map = STUDIO_DATA[mode];
   const kb = document.getElementById('kbGrid');
   kb.innerHTML = '';
   for (const r of ROWS) {
     const rowEl = document.createElement('div');
     rowEl.className = 'kb-row';
-    for (const k of r) rowEl.appendChild(renderKeyEl(k, map));
+    for (const k of r) rowEl.appendChild(renderKeyEl(k));
     kb.appendChild(rowEl);
   }
+
   const mg = document.getElementById('mouseGrid');
   mg.innerHTML = '';
-  for (const mk of MOUSE_KEYS) mg.appendChild(renderKeyEl(mk, map));
+  for (const mk of MOUSE_KEYS) mg.appendChild(renderKeyEl(mk));
 
   const cl = document.getElementById('comboList');
   cl.innerHTML = '';
-  for (const c of STUDIO_DATA.combos[mode]) {
-    const chip = document.createElement('div');
-    chip.className = 'combo-chip ' + (c.conflict ? 'conflict' : 'clean');
-    chip.textContent = c.key + ': ' + c.items.map(x => x.mod).join(' / ');
-    chip.onclick = () => selectCombo(c);
-    cl.appendChild(chip);
+  const visibleCombos = COMBOS.filter(comboMatchesFilter);
+  const cc = document.getElementById('combosCount');
+  cc.textContent = visibleCombos.length + ' из ' + COMBOS.length;
+
+  if (visibleCombos.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'combo-empty';
+    empty.textContent = 'Для этой категории отдельных комбинаций с модификаторами нет.';
+    cl.appendChild(empty);
+  } else {
+    for (const c of visibleCombos) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      let cls = 'combo-chip';
+      if (c.items.length > 1) cls += ' multi';
+      else if (c.ctx === 'Vanilla') cls += ' vanilla';
+      if (selectedType === 'combo' && selectedComboKey === c.key) cls += ' selected';
+      chip.className = cls;
+      chip.textContent = c.key + ': ' + c.items.map(x => x.mod).join(' / ');
+      chip.onclick = () => selectCombo(c);
+      cl.appendChild(chip);
+    }
   }
-  selectKey(selectedId, selectedId);
+
+  if (selectedType === 'combo' && selectedComboKey) {
+    const found = COMBOS.find(x => x.key === selectedComboKey);
+    if (found) renderComboInspector(found);
+    else renderKeyInspector(selectedId);
+  } else {
+    renderKeyInspector(selectedId);
+  }
 }
 
-function selectKey(id, label) {
-  selectedId = id;
-  const map = STUDIO_DATA[mode];
-  const items = map[id] || [];
+function renderKeyInspector(id) {
+  const label = KEY_LABEL_MAP[id] || id;
+  const items = KEY_MAP[id] || [];
   const box = document.getElementById('inspectorBody');
-  let html = '<div class="key-hero">' + label + '</div>';
-  html += '<div style="font-size:11px;color:var(--text-2);margin-top:8px;">Режим: <b>' + (mode === 'before' ? 'Текущее (ДО)' : 'Идеальная раскладка (ПОСЛЕ)') + '</b></div>';
+  let subtitle = 'Свободная клавиша';
+  if (items.length === 1) {
+    subtitle = items[0].mod === 'Ваниль' ? 'Ваниль Valheim' : 'Клавиша мода';
+  } else if (items.length > 1) {
+    subtitle = 'Действий по контексту: ' + items.length;
+  }
+
+  let html = '<div class="key-hero">' + esc(label) + '</div>';
+  html += '<div class="inspector-sub">' + esc(subtitle) + '</div>';
+
   if (items.length === 0) {
-    html += '<div class="item-card" style="margin-top:10px;"><div class="modname">Свободная клавиша</div><div class="act">Не занята ни ванилью, ни модами.</div></div>';
+    html += '<div class="item-card empty" style="margin-top:10px;"><div class="modname">Свободно</div><div class="act">Эта клавиша не занята в текущей раскладке сборки.</div></div>';
   } else {
     html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">';
     for (const it of items) {
-      const cls = (isConflict(items) || isDangerSingle(items)) ? 'conflict' : (it.mod === 'Ваниль' ? '' : 'mod');
-      html += '<div class="item-card ' + cls + '"><div class="modname">' + it.mod + '</div><div class="act">' + it.act + '</div><div class="meta">[' + it.ctx + '] ' + it.cfg + '</div></div>';
+      const cls = items.length > 1 ? 'multi' : (it.mod === 'Ваниль' ? '' : 'mod');
+      html += '<div class="item-card ' + cls + '">';
+      html += '<div class="item-head"><div class="modname">' + esc(it.mod) + '</div><span class="ctx-tag">' + esc(CTX_LABELS[it.ctx] || it.ctx) + '</span></div>';
+      html += '<div class="act">' + esc(it.act) + '</div>';
+      if (it.note) html += '<div class="item-note">' + esc(it.note) + '</div>';
+      html += '</div>';
     }
     html += '</div>';
   }
   box.innerHTML = html;
 }
 
-function selectCombo(c) {
+function renderComboInspector(c) {
   const box = document.getElementById('inspectorBody');
-  let html = '<div class="key-hero">' + c.key + '</div>';
+  let html = '<div class="key-hero">' + esc(c.key) + '</div>';
+  html += '<div class="inspector-sub">Комбинация с модификатором</div>';
   html += '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">';
   for (const it of c.items) {
-    html += '<div class="item-card ' + (c.conflict ? 'conflict' : 'mod') + '"><div class="modname">' + it.mod + '</div><div class="act">' + it.act + '</div></div>';
+    const tag = CTX_LABELS[it.ctx || c.ctx] || c.ctx;
+    const cls = c.items.length > 1 ? 'multi' : (c.ctx === 'Vanilla' ? '' : 'mod');
+    html += '<div class="item-card ' + cls + '">';
+    html += '<div class="item-head"><div class="modname">' + esc(it.mod) + '</div><span class="ctx-tag">' + esc(tag) + '</span></div>';
+    html += '<div class="act">' + esc(it.act) + '</div>';
+    if (it.note) html += '<div class="item-note">' + esc(it.note) + '</div>';
+    html += '</div>';
   }
   html += '</div>';
   box.innerHTML = html;
 }
 
-function setMode(m) {
-  mode = m;
-  document.getElementById('btnBefore').classList.toggle('active', m === 'before');
-  document.getElementById('btnAfter').classList.toggle('active', m === 'after');
+function selectKey(id) {
+  selectedType = 'key';
+  selectedId = id;
+  selectedComboKey = null;
+  render();
+}
+
+function selectCombo(c) {
+  selectedType = 'combo';
+  selectedComboKey = c.key;
   render();
 }
 
@@ -656,39 +1075,58 @@ function setCtx(c) {
   render();
 }
 
-function copyTelegram() {
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function copyDiscord() {
   const txt = [
-    "ШПАРГАЛКА УПРАВЛЕНИЯ VALHEIM (76 пакетов Vanilla+, без конфликтов):",
-    "",
-    "[СТРОЙКА]",
-    "B - свободная камера стройки (вверх Space, вниз C)",
-    "H + ЛКМ - перенос готовой постройки / сундука (ZenRedecorate; G - Радиальное меню)",
-    "Колесо / Ctrl+Колесо / Alt+Колесо - 3D-вращение по осям Y / X / Z (ComfyGizmo)",
-    "Shift+V - сброс наклона в 0 (без перекл. автоподбора) | Shift (зажать) - без привязки",
-    "СКМ - разобрать | Shift+СКМ - скопировать деталь (пипетка)",
-    "F6 / F7 / F11 - ручная / доп. точки / сетка | F8 - шаг сетки (1 м / 0.5 м) | [ и ] (Х/Ъ) - точки стыка",
-    "Сундуки в стопке ставятся ровно без лесенки (RuCloudBridge 1.3.0)",
-    "~ - режим вращения | N - копировать угол | PgUp/PgDn - шаг угла",
-    "Мотыга / Культиватор: Shift / Alt + колесо - радиус / плавность",
-    "",
-    "[ИНВЕНТАРЬ, БОЙ И ЛОШАДИ]",
-    "I - рюкзак | Ctrl+Y - сбросить рюкзак | P / O / L - укладка / сортировка / пополнение",
-    "ZenUseItem: Ctrl+ПКМ по предмету в открытой сумке применяет его сразу на алтарь, стойку, мангал или табличку без панели 1-8",
-    "ShieldMeBruh: 1 раз открыть сумку (Tab) и нажать СКМ по боевому щиту (и СКМ по топору, чтобы не брать щит вместе с ним)",
-    "BetterArchery: уцелевшие стрелы подбираются вручную кнопкой E (сломанные исчезают сразу)",
-    "OdinHorse: приручать лошадей в Лугах морковью, малиной, черникой или морошкой (бросить рядом и отойти)",
-    "U - сумки лошади | Y (удерж.+E) - ждать | Alt+R - снять броню с коня",
-    "",
-    "[СВЕТ, КАМЕРА И UI]",
-    "H - фонарь | Alt+H - тепло | J - светлячок",
-    "Shift+H - вид от 1-го лица | Shift+PgUp/PgDn - FOV",
-    "F1 - настройки модов | F9 - AzuHoverStats"
-  ].join("\n");
-  navigator.clipboard.writeText(txt).then(() => {
-    const t = document.getElementById('toast');
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
-  });
+    '**Шпаргалка управления ZOOValheim 1.4**',
+    '',
+    '**Стройка**',
+    '• `B` - свободная камера стройки (вверх `Space`, вниз `C`)',
+    '• `H + ЛКМ` - перенос мебели и сундуков (ZenRedecorate, работает и без стамины)',
+    '• `G` - радиальное меню Valheim 1.0',
+    '• `Колесо` / `Ctrl + Колесо` / `Alt + Колесо` - 3D-вращение по осям Y / X / Z (ComfyGizmo)',
+    '• `Shift + V` - сброс наклона в 0 | `Shift` (зажать) - плавно без привязки',
+    '• `СКМ` - разобрать | `Shift + СКМ` - скопировать деталь (пипетка)',
+    '• `F6` / `F7` / `F11` - режимы привязки | `F8` - шаг сетки | `[` и `]` (`Х`/`Ъ`) - точки стыка',
+    '• `~` / `N` / `PgUp`-`PgDn` - режим вращения / копировать угол / шаг угла',
+    '• `Shift` / `Alt + Колесо` с мотыгой или культиватором - радиус / жёсткость кисти',
+    '',
+    '**Инвентарь, крафт и база**',
+    '• `I` - рюкзак | `Ctrl + Y` - сбросить рюкзак | `P` / `O` - укладка / сортировка',
+    '• `Alt + клик` - избранное (QSS) | `F` / `Ctrl + PgUp` - избранное и панель AAA_Crafting',
+    '• `Ctrl + R` - рецепт во VNEI | `←` / `→` - история VNEI (сама вкладка внутри крафта)',
+    '• `Ctrl + ПКМ` - применить предмет из сумки на объект перед прицелом (ZenUseItem)',
+    '• `Ctrl + X` + `ПКМ` / `СКМ` - пометить и удалить мусор | `Ctrl + Z` - отмена разборки',
+    '• `СКМ` по щиту в сумке (`Tab`) - отметить для автовозврата (ShieldMeBruh)',
+    '• `E` на столе картографа - обмен картой и рецептами в один клик',
+    '',
+    '**Путешествия, свет и интерфейс**',
+    '• `H` / `Alt + H` - фонарь и тепло (HipLantern) | `J` - светлячок | `K` - режим факела',
+    '• `U` / `Y` / `Alt + R` - лошадь: сумки / ждать / снять броню (OdinHorse)',
+    '• `Shift` - подтолкнуть корабль (Sailing) | `Shift + ←/→` - питомцы в портале',
+    '• `Mouse3` - кувырок | `ПКМ` с луком - зум / отмена натяжения',
+    '• `T` / `Alt + T` - быстрый пинг | `Alt + K` - компас | `Alt + M` - список меток | `Alt + Z` - одеться',
+    '• `Shift + H` / `Shift + PgUp-PgDn` - вид от 1-го лица и FOV',
+    '• `F1` - 01. Настройки сборки (RuCloudBridge) | `F9` - подсказки AzuHoverStats'
+  ].join('\n');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast('Шпаргалка скопирована для Discord!'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('Шпаргалка скопирована для Discord!');
+  }
 }
 
 render();
