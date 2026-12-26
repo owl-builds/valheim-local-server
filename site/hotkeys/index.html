@@ -588,7 +588,7 @@
         <div class="cheat-row"><span>Фонарь на поясе / режим тепла (HipLantern)</span><span class="kbd">H / Alt + H</span></div>
         <div class="cheat-row"><span>Светлячок рюкзака (AdventureBackpacks)</span><span class="kbd">J</span></div>
         <div class="cheat-row"><span>Режим факела: ON / OFF / TIMER</span><span class="kbd">K</span></div>
-        <div class="cheat-row"><span>Конь: сумки / ждать / снять броню</span><span class="kbd">U / Y / Alt + R</span></div>
+        <div class="cheat-row"><span>Конь: ждать/следовать / приласкать / переименовать</span><span class="kbd">Shift+E / Alt+E / Ctrl+E</span></div>
         <div class="cheat-row"><span>Якорь корабля (EN/RU раскладка)</span><span class="kbd">Alt + E</span></div>
         <div class="cheat-row"><span>Переименовать корабль или тележку</span><span class="kbd">Shift + E</span></div>
         <div class="cheat-row"><span>Подтолкнуть корабль (Smoothbrain-Sailing)</span><span class="kbd">Shift</span></div>
@@ -649,7 +649,7 @@ const KEY_MAP = {
   ],
   R: [{ mod: 'Ваниль', act: 'Убрать или достать оружие и щит', ctx: 'Vanilla', note: 'В мире' }],
   T: [{ mod: 'Ваниль', act: 'Свободна (доступна под ванильные колёса)', ctx: 'Vanilla', note: 'QuickPing перенесён на Z / Shift+Z / O' }],
-  Y: [{ mod: 'OdinHorse', act: 'Команда лошади «Ждать здесь»', ctx: 'Travel', note: 'Удерживать при взаимодействии с приручённой лошадью' }],
+  Y: [{ mod: 'Ваниль', act: 'Свободна (команды лошади OdinHorse перенесены)', ctx: 'Travel', note: 'Shift + E: ждать/следовать, Alt + E: приласкать/снять седло, Ctrl + E: переименовать' }],
   U: [{ mod: 'OdinHorse', act: 'Открыть седельные сумки лошади', ctx: 'Inventory', note: 'Удерживать при взаимодействии с осёдланной лошадью' }],
   I: [{ mod: 'AdventureBackpacks', short: 'Рюкзак', act: 'Открыть инвентарь рюкзака', ctx: 'Inventory', note: 'Когда рюкзак надет на персонажа' }],
   O: [
@@ -1120,7 +1120,7 @@ function copyDiscord() {
     '',
     '**Путешествия, свет и интерфейс**',
     '• `H` / `Alt + H` - фонарь и тепло (HipLantern) | `J` - светлячок | `K` - режим факела',
-    '• `U` / `Y` / `Alt + R` - лошадь: сумки / ждать / снять броню (OdinHorse)',
+    '• `E` / `Shift + E` / `Alt + E` / `Ctrl + E` - лошадь: сесть / ждать-следовать / приласкать-снять седло / переименовать (OdinHorse)',
     '• `Alt + E` - якорь корабля (EN/RU) | `Shift + E` - переименовать корабль или тележку',
     '• `Shift` - подтолкнуть корабль (Sailing) | `Shift + ←/→` - питомцы в портале',
     '• `Mouse3` - кувырок | `ПКМ` с луком - зум / отмена натяжения',
