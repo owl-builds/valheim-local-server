@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Управление и горячие клавиши - Valheim Local Server</title>
-<meta name="description" content="Актуальная интерактивная раскладка управления и горячих клавиш сборки ZOOValheim 1.4.6 для игроков: клавиатура, мышь, комбинации и шпаргалка.">
+<meta name="description" content="Актуальная интерактивная раскладка управления и горячих клавиш сборки ZOOValheim 1.4.7 для игроков: клавиатура, мышь, комбинации и шпаргалка.">
 <style>
   :root {
     --bg: #0B0D10;
@@ -503,7 +503,7 @@
       <div class="brand-dot"></div>
       <div>
         <h1>Управление и горячие клавиши</h1>
-        <p>Актуальная раскладка сборки ZOOValheim 1.4.6 • нажмите на клавишу, чтобы посмотреть действие</p>
+        <p>Актуальная раскладка сборки ZOOValheim 1.4.7 • нажмите на клавишу, чтобы посмотреть действие</p>
       </div>
     </div>
     <div class="controls">
@@ -633,7 +633,7 @@ const CTX_LABELS = {
   Vanilla: 'Ваниль'
 };
 
-// Реальная раскладка по текущему профилю Gale ValheimServer (обновление сборки 1.4.6).
+// Реальная раскладка по текущему профилю Gale ValheimServer (обновление сборки 1.4.7).
 const KEY_MAP = {
   W: [{ mod: 'Ваниль', act: 'Движение вперёд', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
   A: [{ mod: 'Ваниль', act: 'Движение влево', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
@@ -641,23 +641,25 @@ const KEY_MAP = {
   D: [{ mod: 'Ваниль', act: 'Движение вправо', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
   E: [
     { mod: 'Ваниль', act: 'Взаимодействовать, подобрать предмет или открыть портал (XPortal)', ctx: 'Vanilla', note: 'В мире; в XPortal открывается компактное окно' },
-    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.6)' }
+    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.7)' }
   ],
   Q: [
     { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' },
     { mod: 'Zen_ModLib', act: 'Альтернативное взаимодействие', ctx: 'Interaction', note: 'Контекстное действие для совместимых объектов' }
   ],
   R: [{ mod: 'Ваниль', act: 'Убрать или достать оружие и щит', ctx: 'Vanilla', note: 'В мире' }],
-  T: [{ mod: 'QuickPing', act: 'Быстрый пинг точки по направлению взгляда', ctx: 'Travel', note: 'Метка сразу отображается на карте' }],
+  T: [{ mod: 'Ваниль', act: 'Свободна (доступна под ванильные колёса)', ctx: 'Vanilla', note: 'QuickPing перенесён на Z / Shift+Z / O' }],
   Y: [{ mod: 'OdinHorse', act: 'Команда лошади «Ждать здесь»', ctx: 'Travel', note: 'Удерживать при взаимодействии с приручённой лошадью' }],
   U: [{ mod: 'OdinHorse', act: 'Открыть седельные сумки лошади', ctx: 'Inventory', note: 'Удерживать при взаимодействии с осёдланной лошадью' }],
   I: [{ mod: 'AdventureBackpacks', short: 'Рюкзак', act: 'Открыть инвентарь рюкзака', ctx: 'Inventory', note: 'Когда рюкзак надет на персонажа' }],
-  O: [{ mod: 'QuickStackStore', short: 'QSS', act: 'Сортировка сундука или инвентаря', ctx: 'Inventory', note: 'При открытом сундуке сортирует сундук' }],
+  O: [
+    { mod: 'QuickStackStore', short: 'QSS', act: 'Сортировка сундука или инвентаря', ctx: 'Inventory', note: 'При открытом сундуке сортирует сундук' },
+    { mod: 'QuickPing', act: 'Пинг объекта под прицелом (PingEverything)', ctx: 'Travel', note: 'Перенесено с G, чтобы не мешать ванильному колесу' }
+  ],
   P: [{ mod: 'QuickStackStore', short: 'QSS', act: 'Быстрая укладка совпадающих предметов в сундуки', ctx: 'Inventory', note: 'В открытый сундук или в ближайшие вокруг' }],
   F: [{ mod: 'AAA_Crafting', short: 'AAA Craft', act: 'Переключить фильтр избранных рецептов', ctx: 'Inventory', note: 'В окне крафта и верстака' }],
   G: [
-    { mod: 'Ваниль', act: 'Радиальное меню Valheim 1.0', ctx: 'Vanilla', note: 'Быстрый доступ к действиям' },
-    { mod: 'QuickPing', act: 'Добавить метку на карту для объекта под прицелом', ctx: 'Travel', note: 'Функция PingEverything в текущем конфиге' }
+    { mod: 'Ваниль', act: 'Радиальное меню Valheim 1.0', ctx: 'Vanilla', note: 'Свободно от QuickPing' }
   ],
   H: [
     { mod: 'HipLantern', act: 'Включить или выключить набедренный фонарь', ctx: 'Travel', note: 'Вне режима переноса постройки' },
@@ -665,7 +667,10 @@ const KEY_MAP = {
   ],
   J: [{ mod: 'AdventureBackpacks', short: 'Светлячок', act: 'Включить или выключить светлячка рюкзака (Wisplight)', ctx: 'Travel', note: 'В мире' }],
   K: [{ mod: 'TimedTorchesStayLit', short: 'Факелы', act: 'Переключить режим факела (ON / OFF / TIMER)', ctx: 'Building', note: 'При наведении на факел или жаровню' }],
-  Z: [{ mod: 'Ваниль', act: 'Присесть / скрытность', ctx: 'Vanilla', note: 'В мире' }],
+  Z: [
+    { mod: 'Ваниль', act: 'Присесть / скрытность', ctx: 'Vanilla', note: 'В мире' },
+    { mod: 'QuickPing', act: 'Быстрый пинг точки (Shift + Z - с названием)', ctx: 'Travel', note: 'Перенесено с T, чтобы не занимать P (QuickStackStore)' }
+  ],
   X: [{ mod: 'Ваниль', act: 'Сесть на землю', ctx: 'Vanilla', note: 'В мире' }],
   C: [
     { mod: 'Ваниль', act: 'Переключить шаг и бег', ctx: 'Vanilla', note: 'Вне свободной камеры стройки' },
@@ -1091,7 +1096,7 @@ function showToast(msg) {
 
 function copyDiscord() {
   const txt = [
-    '**Шпаргалка управления ZOOValheim 1.4.6**',
+    '**Шпаргалка управления ZOOValheim 1.4.7**',
     '',
     '**Стройка**',
     '• `B` - свободная камера стройки (вверх `Space`, вниз `C`)',
