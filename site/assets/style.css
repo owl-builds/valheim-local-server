@@ -1361,6 +1361,23 @@ main {
   line-height: 1.55;
 }
 
+.release-warning {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  background: rgba(224, 159, 62, 0.12);
+  border: 1px solid rgba(224, 159, 62, 0.42);
+  border-left: 3px solid var(--warn);
+  color: var(--warn-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.release-warning strong {
+  color: #FDE68A;
+  font-weight: 700;
+}
+
 .release-tags {
   display: flex;
   flex-wrap: wrap;

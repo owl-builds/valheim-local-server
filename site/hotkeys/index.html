@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Управление и горячие клавиши - Valheim Local Server</title>
-<meta name="description" content="Актуальная интерактивная раскладка управления и горячих клавиш сборки ZOOValheim 1.4 для игроков: клавиатура, мышь, комбинации и шпаргалка.">
+<meta name="description" content="Актуальная интерактивная раскладка управления и горячих клавиш сборки ZOOValheim 1.4.5 для игроков: клавиатура, мышь, комбинации и шпаргалка.">
 <style>
   :root {
     --bg: #0B0D10;
@@ -503,7 +503,7 @@
       <div class="brand-dot"></div>
       <div>
         <h1>Управление и горячие клавиши</h1>
-        <p>Актуальная раскладка сборки ZOOValheim 1.4 • нажмите на клавишу, чтобы посмотреть действие</p>
+        <p>Актуальная раскладка сборки ZOOValheim 1.4.5 • нажмите на клавишу, чтобы посмотреть действие</p>
       </div>
     </div>
     <div class="controls">
@@ -589,6 +589,8 @@
         <div class="cheat-row"><span>Светлячок рюкзака (AdventureBackpacks)</span><span class="kbd">J</span></div>
         <div class="cheat-row"><span>Режим факела: ON / OFF / TIMER</span><span class="kbd">K</span></div>
         <div class="cheat-row"><span>Конь: сумки / ждать / снять броню</span><span class="kbd">U / Y / Alt + R</span></div>
+        <div class="cheat-row"><span>Якорь корабля (EN/RU раскладка)</span><span class="kbd">Alt + E</span></div>
+        <div class="cheat-row"><span>Переименовать корабль или тележку</span><span class="kbd">Shift + E</span></div>
         <div class="cheat-row"><span>Подтолкнуть корабль (Smoothbrain-Sailing)</span><span class="kbd">Shift</span></div>
         <div class="cheat-row"><span>Питомцы в портале (TeleportCreatures)</span><span class="kbd">Shift + &larr; / &rarr;</span></div>
         <div class="cheat-row"><span>Кувырок в сторону движения (DodgeShortcut)</span><span class="kbd">Mouse3</span></div>
@@ -631,7 +633,7 @@ const CTX_LABELS = {
   Vanilla: 'Ваниль'
 };
 
-// Реальная раскладка по текущему профилю Gale ValheimServer (обновление сборки 1.4).
+// Реальная раскладка по текущему профилю Gale ValheimServer (обновление сборки 1.4.5).
 const KEY_MAP = {
   W: [{ mod: 'Ваниль', act: 'Движение вперёд', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
   A: [{ mod: 'Ваниль', act: 'Движение влево', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
@@ -639,7 +641,7 @@ const KEY_MAP = {
   D: [{ mod: 'Ваниль', act: 'Движение вправо', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
   E: [
     { mod: 'Ваниль', act: 'Взаимодействовать, подобрать предмет или открыть портал (XPortal)', ctx: 'Vanilla', note: 'В мире; в XPortal открывается компактное окно' },
-    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4)' }
+    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.5)' }
   ],
   Q: [
     { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' },
@@ -711,7 +713,7 @@ const KEY_MAP = {
     { mod: 'ComfyGizmo', act: 'Вращение по оси Z (+ колесо мыши)', ctx: 'Building', note: 'Только в режиме строительства' },
     { mod: 'TerrainTools', act: 'Изменение плавности / жёсткости кисти (+ колесо)', ctx: 'Building', note: 'Только с мотыгой или культиватором' },
     { mod: 'QuickStackStore', act: 'Пометить предмет избранным (ЛКМ / ПКМ)', ctx: 'Inventory', note: 'Защищает от быстрой укладки и сортировки' },
-    { mod: 'ZenUseItem', act: 'Модификатор для применения предмета с панели 1-8', ctx: 'Interaction', note: 'Защита от случайной установки оружия на стойки' }
+    { mod: 'ZenUseItem', act: 'Цифры 1-8 работают сразу без зажатого Alt (седло, трофеи и т.п.)', ctx: 'Interaction', note: 'Из открытой сумки также работает Ctrl + ПКМ по предмету' }
   ],
   RightAlt: [
     { mod: 'QuickStackStore', short: 'QSS', act: 'Пометить предмет избранным (ЛКМ / ПКМ)', ctx: 'Inventory', note: 'Дублирующий модификатор избранного' }
@@ -852,9 +854,14 @@ const COMBOS = [
     items: [{ mod: 'FirstPersonMode', act: 'Уменьшить угол обзора (FOV)', note: 'Для вида от первого лица' }]
   },
   {
+    key: 'Alt + E',
+    ctx: 'Travel',
+    items: [{ mod: 'BoatAnchor', act: 'Бросить или поднять якорь корабля', note: 'Работает в EN и RU раскладке у руля и за рулём; подсказки на русском' }]
+  },
+  {
     key: 'Shift + E',
     ctx: 'Interaction',
-    items: [{ mod: 'HUDCompass', act: 'Переименовать корабль или тележку', note: 'При наведении на транспорт' }]
+    items: [{ mod: 'HUDCompass', act: 'Переименовать корабль или тележку', note: 'При наведении на транспорт; больше не конфликтует с якорем' }]
   },
   {
     key: 'Shift + ← / →',
@@ -1084,7 +1091,7 @@ function showToast(msg) {
 
 function copyDiscord() {
   const txt = [
-    '**Шпаргалка управления ZOOValheim 1.4**',
+    '**Шпаргалка управления ZOOValheim 1.4.5**',
     '',
     '**Стройка**',
     '• `B` - свободная камера стройки (вверх `Space`, вниз `C`)',
@@ -1109,6 +1116,7 @@ function copyDiscord() {
     '**Путешествия, свет и интерфейс**',
     '• `H` / `Alt + H` - фонарь и тепло (HipLantern) | `J` - светлячок | `K` - режим факела',
     '• `U` / `Y` / `Alt + R` - лошадь: сумки / ждать / снять броню (OdinHorse)',
+    '• `Alt + E` - якорь корабля (EN/RU) | `Shift + E` - переименовать корабль или тележку',
     '• `Shift` - подтолкнуть корабль (Sailing) | `Shift + ←/→` - питомцы в портале',
     '• `Mouse3` - кувырок | `ПКМ` с луком - зум / отмена натяжения',
     '• `T` / `Alt + T` - быстрый пинг | `Alt + K` - компас | `Alt + M` - список меток | `Alt + Z` - одеться',
