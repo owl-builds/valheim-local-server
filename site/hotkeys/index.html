@@ -571,7 +571,7 @@
       <div class="card">
         <h3>Шпаргалка: Инвентарь, крафт и база</h3>
         <div class="cheat-row"><span>Открыть / сбросить рюкзак (AdventureBackpacks)</span><span class="kbd">I / Ctrl + Y</span></div>
-        <div class="cheat-row"><span>Быстрая укладка в сундуки / сортировка</span><span class="kbd">P / O</span></div>
+        <div class="cheat-row"><span>Быстрая укладка в сундуки / сортировка и пинг объекта</span><span class="kbd">P / O</span></div>
         <div class="cheat-row"><span>Пометить избранным (QuickStackStore)</span><span class="kbd">Alt + клик</span></div>
         <div class="cheat-row"><span>Избранный рецепт / окно рецептов (AAA)</span><span class="kbd">F / Ctrl + PgUp</span></div>
         <div class="cheat-row"><span>Шаг крафта x10 / макс. или минус (AAA)</span><span class="kbd">Shift / Ctrl</span></div>
@@ -588,14 +588,15 @@
         <div class="cheat-row"><span>Фонарь на поясе / режим тепла (HipLantern)</span><span class="kbd">H / Alt + H</span></div>
         <div class="cheat-row"><span>Светлячок рюкзака (AdventureBackpacks)</span><span class="kbd">J</span></div>
         <div class="cheat-row"><span>Режим факела: ON / OFF / TIMER</span><span class="kbd">K</span></div>
-        <div class="cheat-row"><span>Конь: ждать/следовать / приласкать / переименовать</span><span class="kbd">Shift+E / Alt+E / Ctrl+E</span></div>
+        <div class="cheat-row"><span>Конь: сесть / ждать-следовать / ласка-седло / имя</span><span class="kbd">E / Shift+E / Alt+E / Ctrl+E</span></div>
         <div class="cheat-row"><span>Якорь корабля (EN/RU раскладка)</span><span class="kbd">Alt + E</span></div>
         <div class="cheat-row"><span>Переименовать корабль или тележку</span><span class="kbd">Shift + E</span></div>
         <div class="cheat-row"><span>Подтолкнуть корабль (Smoothbrain-Sailing)</span><span class="kbd">Shift</span></div>
         <div class="cheat-row"><span>Питомцы в портале (TeleportCreatures)</span><span class="kbd">Shift + &larr; / &rarr;</span></div>
         <div class="cheat-row"><span>Кувырок в сторону движения (DodgeShortcut)</span><span class="kbd">Mouse3</span></div>
         <div class="cheat-row"><span>Лук: зум прицела / отмена натяжения</span><span class="kbd">ПКМ</span></div>
-        <div class="cheat-row"><span>Быстрый пинг / с названием и иконкой</span><span class="kbd">T / Alt + T</span></div>
+        <div class="cheat-row"><span>Быстрый пинг / с названием / объект</span><span class="kbd">Z / Shift + Z / O</span></div>
+        <div class="cheat-row"><span>Эмоции / радиальное меню / автобег откл.</span><span class="kbd">T / G / CapsLock</span></div>
         <div class="cheat-row"><span>Компас / список меток / быстрое одевание</span><span class="kbd">Alt+K / Alt+M / Alt+Z</span></div>
         <div class="cheat-row"><span>Вид от 1-го лица / изменить FOV</span><span class="kbd">Shift + H / PgUp-Dn</span></div>
         <div class="cheat-row"><span>Настройки сборки (RuCloudBridge) / подсказки</span><span class="kbd">F1 / F9</span></div>
@@ -641,16 +642,17 @@ const KEY_MAP = {
   D: [{ mod: 'Ваниль', act: 'Движение вправо', ctx: 'Vanilla', note: 'В мире и за штурвалом' }],
   E: [
     { mod: 'Ваниль', act: 'Взаимодействовать, подобрать предмет или открыть портал (XPortal)', ctx: 'Vanilla', note: 'В мире; в XPortal открывается компактное окно' },
-    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.7)' }
+    { mod: 'OdinHorse', act: 'Сесть (корпус с седлом / седло) или приласкать (корпус без седла)', ctx: 'Travel', note: 'EN/RU; единое состояние «Ждёт / Следует», паника при уроне выключена' },
+    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.8)' }
   ],
   Q: [
     { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' },
     { mod: 'Zen_ModLib', act: 'Альтернативное взаимодействие', ctx: 'Interaction', note: 'Контекстное действие для совместимых объектов' }
   ],
   R: [{ mod: 'Ваниль', act: 'Убрать или достать оружие и щит', ctx: 'Vanilla', note: 'В мире' }],
-  T: [{ mod: 'Ваниль', act: 'Свободна (доступна под ванильные колёса)', ctx: 'Vanilla', note: 'QuickPing перенесён на Z / Shift+Z / O' }],
-  Y: [{ mod: 'Ваниль', act: 'Свободна (команды лошади OdinHorse перенесены)', ctx: 'Travel', note: 'Shift + E: ждать/следовать, Alt + E: приласкать/снять седло, Ctrl + E: переименовать' }],
-  U: [{ mod: 'OdinHorse', act: 'Открыть седельные сумки лошади', ctx: 'Inventory', note: 'Удерживать при взаимодействии с осёдланной лошадью' }],
+  T: [{ mod: 'Ваниль', act: 'Колесо эмоций (свободна от QuickPing)', ctx: 'Vanilla', note: 'QuickPing перенесён на Z / Shift + Z / O' }],
+  Y: [{ mod: 'Ваниль', act: 'Свободна (команды лошади OdinHorse перенесены)', ctx: 'Vanilla', note: 'Корпус с седлом: E / Shift+E / Alt+E / Ctrl+E; без седла: E / Shift+E / Ctrl+E; седло: E / Alt+E' }],
+  U: [{ mod: 'Ваниль', act: 'Свободна (старый бинд OdinHorse убран)', ctx: 'Vanilla', note: 'Актуальное управление лошадью: E / Shift + E / Alt + E / Ctrl + E' }],
   I: [{ mod: 'AdventureBackpacks', short: 'Рюкзак', act: 'Открыть инвентарь рюкзака', ctx: 'Inventory', note: 'Когда рюкзак надет на персонажа' }],
   O: [
     { mod: 'QuickStackStore', short: 'QSS', act: 'Сортировка сундука или инвентаря', ctx: 'Inventory', note: 'При открытом сундуке сортирует сундук' },
@@ -669,9 +671,10 @@ const KEY_MAP = {
   K: [{ mod: 'TimedTorchesStayLit', short: 'Факелы', act: 'Переключить режим факела (ON / OFF / TIMER)', ctx: 'Building', note: 'При наведении на факел или жаровню' }],
   Z: [
     { mod: 'Ваниль', act: 'Присесть / скрытность', ctx: 'Vanilla', note: 'В мире' },
-    { mod: 'QuickPing', act: 'Быстрый пинг точки (Shift + Z - с названием)', ctx: 'Travel', note: 'Перенесено с T, чтобы не занимать P (QuickStackStore)' }
+    { mod: 'QuickPing', act: 'Быстрый пинг точки (Shift + Z - с названием, O - объект)', ctx: 'Travel', note: 'Перенесено с T; клавиши T, G и P (QuickStackStore) свободны' }
   ],
   X: [{ mod: 'Ваниль', act: 'Сесть на землю', ctx: 'Vanilla', note: 'В мире' }],
+  CapsLock: [{ mod: 'RuCloudBridge', short: 'Откл.', act: 'Автобег на CapsLock отключён', ctx: 'CameraUI', note: 'Случайные нажатия не включают автобег; остальные бинды не тронуты' }],
   C: [
     { mod: 'Ваниль', act: 'Переключить шаг и бег', ctx: 'Vanilla', note: 'Вне свободной камеры стройки' },
     { mod: 'Build Camera', act: 'Опустить камеру строительства вниз', ctx: 'Building', note: 'Только в режиме свободной камеры (B)' }
@@ -819,11 +822,6 @@ const COMBOS = [
     items: [{ mod: 'HipLantern', act: 'Включить или выключить ауру тепла набедренного фонаря', note: 'Для надетого фонаря' }]
   },
   {
-    key: 'Alt + R',
-    ctx: 'Travel',
-    items: [{ mod: 'OdinHorse', act: 'Снять броню с лошади', note: 'Удерживать при взаимодействии с лошадью' }]
-  },
-  {
     key: 'Alt + K',
     ctx: 'CameraUI',
     items: [{ mod: 'HUDCompass', act: 'Показать или скрыть компас наверху экрана', note: 'В мире' }]
@@ -834,9 +832,9 @@ const COMBOS = [
     items: [{ mod: 'Pinnacle', act: 'Открыть или закрыть панель списка меток на карте', note: 'В мире и на карте' }]
   },
   {
-    key: 'Alt + T',
+    key: 'Shift + Z',
     ctx: 'Travel',
-    items: [{ mod: 'QuickPing', act: 'Пинг с выбором названия и иконки метки', note: 'По направлению взгляда' }]
+    items: [{ mod: 'QuickPing', act: 'Пинг с выбором названия и иконки метки', note: 'По направлению взгляда; обычный пинг на Z, объект на O (T, G, P свободны)' }]
   },
   {
     key: 'Alt + Z',
@@ -861,12 +859,23 @@ const COMBOS = [
   {
     key: 'Alt + E',
     ctx: 'Travel',
-    items: [{ mod: 'BoatAnchor', act: 'Бросить или поднять якорь корабля', note: 'Работает в EN и RU раскладке у руля и за рулём; подсказки на русском' }]
+    items: [
+      { mod: 'BoatAnchor', act: 'Бросить или поднять якорь корабля', note: 'Работает в EN и RU раскладке у руля и за рулём; подсказки на русском' },
+      { mod: 'OdinHorse', act: 'Приласкать лошадь (корпус с седлом) или снять седло (наводя на седло)', note: 'EN/RU; починено снятие седла' }
+    ]
   },
   {
     key: 'Shift + E',
     ctx: 'Interaction',
-    items: [{ mod: 'HUDCompass', act: 'Переименовать корабль или тележку', note: 'При наведении на транспорт; больше не конфликтует с якорем' }]
+    items: [
+      { mod: 'HUDCompass', act: 'Переименовать корабль или тележку', note: 'При наведении на транспорт; больше не конфликтует с якорем' },
+      { mod: 'OdinHorse', act: 'Переключить единое состояние «Ждёт / Следует» (корпус с седлом и без)', note: 'EN/RU; паника при получении урона выключена' }
+    ]
+  },
+  {
+    key: 'Ctrl + E',
+    ctx: 'Interaction',
+    items: [{ mod: 'OdinHorse', act: 'Переименовать лошадь (корпус с седлом и без)', note: 'EN/RU' }]
   },
   {
     key: 'Shift + ← / →',
@@ -1120,11 +1129,12 @@ function copyDiscord() {
     '',
     '**Путешествия, свет и интерфейс**',
     '• `H` / `Alt + H` - фонарь и тепло (HipLantern) | `J` - светлячок | `K` - режим факела',
-    '• `E` / `Shift + E` / `Alt + E` / `Ctrl + E` - лошадь: сесть / ждать-следовать / приласкать-снять седло / переименовать (OdinHorse)',
+    '• `OdinHorse` (EN/RU, единое «Ждёт / Следует»): корпус с седлом - `E` сесть, `Shift + E` ждать/следовать, `Alt + E` приласкать, `Ctrl + E` имя; без седла - `E` приласкать, `Shift + E` ждать/следовать, `Ctrl + E` имя; седло - `E` сесть, `Alt + E` снять седло',
     '• `Alt + E` - якорь корабля (EN/RU) | `Shift + E` - переименовать корабль или тележку',
     '• `Shift` - подтолкнуть корабль (Sailing) | `Shift + ←/→` - питомцы в портале',
     '• `Mouse3` - кувырок | `ПКМ` с луком - зум / отмена натяжения',
-    '• `T` / `Alt + T` - быстрый пинг | `Alt + K` - компас | `Alt + M` - список меток | `Alt + Z` - одеться',
+    '• `Z` / `Shift + Z` / `O` - QuickPing (пинг / с названием / объект) | `T` эмоции, `G` колесо, `P` склад свободны | `CapsLock` - автобег откл.',
+    '• `Alt + K` - компас | `Alt + M` - список меток | `Alt + Z` - одеться',
     '• `Shift + H` / `Shift + PgUp-PgDn` - вид от 1-го лица и FOV',
     '• `F1` - 01. Настройки сборки (RuCloudBridge) | `F9` - подсказки AzuHoverStats'
   ].join('\n');
