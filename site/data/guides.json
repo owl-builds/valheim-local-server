@@ -9,6 +9,21 @@
   ],
   "guides": [
     {
+      "id": "valheim-1-0-tips",
+      "category": "coop",
+      "title": "Важные предосторожности Valheim 1.0 и быстрый склад",
+      "subtitle": "Frost Foundry, Kall Fimbulbringer, QuickStackStore",
+      "keys": [
+        { "k": "Left Alt + Click", "d": "защитить слот от автосброса (QuickStackStore)" }
+      ],
+      "steps": [
+        "Не уходите из зоны работы **Frost Foundry**, пока она активна: из-за особенности Valheim 1.0 печь может впустую сжечь весь **Liquid Frost**.",
+        "При проблемах с коконом босса **Kall Fimbulbringer** не кладите в него второй **Malicious Blood**, чтобы не поймать софтлок.",
+        "Если после редкого бага или отката потерян глобальный ключ победы над мини-боссом Болот, администратор может восстановить его командой `setkey defeated_writhan`.",
+        "В `QuickStackStore` используйте [[Left Alt + Click]] по слоту рюкзака или колчана, чтобы защитить его от автосброса в сундуки и избежать предупреждений занятого слота."
+      ]
+    },
+    {
       "id": "build-camera-move",
       "category": "build",
       "title": "Свободная камера стройки и перенос построек",

@@ -643,16 +643,15 @@ const KEY_MAP = {
   E: [
     { mod: 'Ваниль', act: 'Взаимодействовать, подобрать предмет или открыть портал (XPortal)', ctx: 'Vanilla', note: 'В мире; в XPortal открывается компактное окно' },
     { mod: 'OdinHorse', act: 'Сесть (корпус с седлом / седло) или приласкать (корпус без седла)', ctx: 'Travel', note: 'EN/RU; единое состояние «Ждёт / Следует», паника при уроне выключена' },
-    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 1.4.8)' }
+    { mod: 'Стол картографа', act: 'Двусторонний обмен картой, рецептами, материалами и станциями за один клик', ctx: 'Interaction', note: 'При наведении на стол картографа (RuCloudBridge 2.0.0)' }
   ],
   Q: [
-    { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' },
-    { mod: 'Zen_ModLib', act: 'Альтернативное взаимодействие', ctx: 'Interaction', note: 'Контекстное действие для совместимых объектов' }
+    { mod: 'Ваниль', act: 'Автобег вперёд', ctx: 'Vanilla', note: 'В мире' }
   ],
   R: [{ mod: 'Ваниль', act: 'Убрать или достать оружие и щит', ctx: 'Vanilla', note: 'В мире' }],
   T: [{ mod: 'Ваниль', act: 'Колесо эмоций (свободна от QuickPing)', ctx: 'Vanilla', note: 'QuickPing перенесён на Z / Shift + Z / O' }],
   Y: [{ mod: 'Ваниль', act: 'Свободна (команды лошади OdinHorse перенесены)', ctx: 'Vanilla', note: 'Корпус с седлом: E / Shift+E / Alt+E / Ctrl+E; без седла: E / Shift+E / Ctrl+E; седло: E / Alt+E' }],
-  U: [{ mod: 'Ваниль', act: 'Свободна (старый бинд OdinHorse убран)', ctx: 'Vanilla', note: 'Актуальное управление лошадью: E / Shift + E / Alt + E / Ctrl + E' }],
+  U: [{ mod: 'TimedTorchesStayLit', act: 'Переключить режим поддержания огня в факелах и жаровнях', ctx: 'Build', note: 'Наведись на источник огня и нажми U (старый бинд OdinHorse убран)' }],
   I: [{ mod: 'AdventureBackpacks', short: 'Рюкзак', act: 'Открыть инвентарь рюкзака', ctx: 'Inventory', note: 'Когда рюкзак надет на персонажа' }],
   O: [
     { mod: 'QuickStackStore', short: 'QSS', act: 'Сортировка сундука или инвентаря', ctx: 'Inventory', note: 'При открытом сундуке сортирует сундук' },
@@ -668,7 +667,7 @@ const KEY_MAP = {
     { mod: 'ZenRedecorate', act: 'Удерживать + ЛКМ: перенести мебель, станок или сундук', ctx: 'Building', note: 'С молотком в руках; работает даже при нулевой выносливости' }
   ],
   J: [{ mod: 'AdventureBackpacks', short: 'Светлячок', act: 'Включить или выключить светлячка рюкзака (Wisplight)', ctx: 'Travel', note: 'В мире' }],
-  K: [{ mod: 'TimedTorchesStayLit', short: 'Факелы', act: 'Переключить режим факела (ON / OFF / TIMER)', ctx: 'Building', note: 'При наведении на факел или жаровню' }],
+  K: [{ mod: 'Ваниль', act: 'Свободна (переключатель факелов перенесён на U)', ctx: 'Vanilla', note: 'TimedTorchesStayLit перенесён на U, чтобы убрать конфликт с K/B' }],
   Z: [
     { mod: 'Ваниль', act: 'Присесть / скрытность', ctx: 'Vanilla', note: 'В мире' },
     { mod: 'QuickPing', act: 'Быстрый пинг точки (Shift + Z - с названием, O - объект)', ctx: 'Travel', note: 'Перенесено с T; клавиши T, G и P (QuickStackStore) свободны' }
@@ -729,7 +728,7 @@ const KEY_MAP = {
   LMB: [{ mod: 'Ваниль', act: 'Атака / установить постройку', ctx: 'Vanilla', note: 'В мире и в режиме стройки' }],
   RMB: [
     { mod: 'Ваниль', act: 'Блок / открыть меню стройки молотком', ctx: 'Vanilla', note: 'В мире' },
-    { mod: 'BetterArchery', act: 'Зум прицела и отмена натяжения тетивы', ctx: 'Interaction', note: 'Только при натянутом луке' }
+    { mod: 'BetterArchery', act: 'Зум прицела (отмена натяжения перенесена на E)', ctx: 'Interaction', note: 'Только при натянутом луке' }
   ],
   MMB: [
     { mod: 'Ваниль', act: 'Спецатака / разобрать постройку молотком', ctx: 'Vanilla', note: 'В мире и в режиме стройки' },
@@ -837,9 +836,9 @@ const COMBOS = [
     items: [{ mod: 'QuickPing', act: 'Пинг с выбором названия и иконки метки', note: 'По направлению взгляда; обычный пинг на Z, объект на O (T, G, P свободны)' }]
   },
   {
-    key: 'Alt + Z',
+    key: 'Alt + R',
     ctx: 'Inventory',
-    items: [{ mod: 'RequipMe', act: 'Быстро вернуть снятую экипировку', note: 'В мире' }]
+    items: [{ mod: 'RequipMe', act: 'Быстро вернуть снятую экипировку', note: 'В мире (перенесено с Alt + Z, чтобы не мешать QuickPing)' }]
   },
   {
     key: 'Shift + H',
@@ -1140,7 +1139,9 @@ function copyDiscord() {
   ].join('\n');
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => showToast('Шпаргалка скопирована для Discord!'));
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast('Шпаргалка скопирована для Discord!'))
+      .catch(() => showToast('Не удалось скопировать шпаргалку'));
   } else {
     const ta = document.createElement('textarea');
     ta.value = txt;

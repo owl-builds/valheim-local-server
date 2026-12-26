@@ -159,7 +159,7 @@
       }
 
       var CATEGORIES = [
-        { id: 'travel', title: '1. Путешествия, транспорт и времена года', short: 'Путешествия и сезоны' },
+        { id: 'travel', title: '1. Путешествия и транспорт', short: 'Путешествия и транспорт' },
         { id: 'gear', title: '2. Снаряжение, инвентарь и сон', short: 'Снаряжение и сон' },
         { id: 'storage', title: '3. Склад, крафт и рецепты', short: 'Склад и крафт' },
         { id: 'build', title: '4. Стройка, ландшафт и ферма', short: 'Стройка и ферма' },
@@ -171,14 +171,14 @@
 
       var MODS = [
         // 1. Путешествия и транспорт
-        { id: 'OdinPlus-OdinHorse', name: 'OdinHorse', author: 'OdinPlus', version: '1.9.5', side: 'ServerAndClient', cat: 'travel', desc: 'Верховые лошади: приручаются в Лугах морковью, малиной, черникой или морошкой (бросить рядом и отойти). Седло, броня и седельные сумки с оригинальными рецептами мода.' },
+        { id: 'OdinPlus-OdinHorse', name: 'OdinHorse', author: 'OdinPlus', version: '1.9.5', side: 'ServerAndClient', cat: 'travel', desc: 'Верховые лошади: приручаются в Лугах морковью, малиной, черникой, морошкой или ячменём (Barley) - бросить рядом и отойти. Седло, броня и седельные сумки с оригинальными рецептами мода.' },
         { id: 'shudnal-LongshipUpgrades', name: 'LongshipUpgrades', author: 'shudnal', version: '1.0.24', side: 'ServerAndClient', cat: 'travel', desc: 'Практичные улучшения для драккара: усиление корпуса, дополнительный фонарь, скорость и удобство длительных морских походов.' },
         { id: 'Smoothbrain-Sailing', name: 'Sailing', author: 'Smoothbrain', version: '1.1.12', side: 'ServerAndClient', cat: 'travel', desc: 'Навык «Мореплавание»: ускорение хода и расширение обзора карты на воде, полная русская локализация и совместимость с улучшениями кораблей.' },
         { id: 'KalellModding-BoatAnchor', name: 'BoatAnchor', author: 'KalellModding', version: '1.3.3', side: 'ServerAndClient', cat: 'travel', desc: 'Позволяет бросить или поднять якорь сочетанием Alt+E (работает в EN и RU раскладке у руля и за рулём, подсказки на русском). Shift+E полностью свободен под переименование корабля.' },
         { id: 'Nextek-SpeedyPaths', name: 'SpeedyPaths', author: 'Nextek', version: '1.0.9', side: 'ServerAndClient', cat: 'travel', desc: 'Умеренно ускоряет бег и снижает расход выносливости на протоптанных дорогах и каменных мостовых, мотивируя строить тракты.' },
         { id: 'Vapok-XPortalNetworks', name: 'XPortalNetworks', author: 'Vapok', version: '2.0.18', side: 'ServerAndClient', cat: 'travel', desc: 'Удобная сеть порталов с выбором точки назначения из списка по названию вместо строительства отдельных парных рамок.' },
         { id: 'Ivvty-PortalPreview', name: 'PortalPreview', author: 'Ivvty', version: '1.5.12', side: 'ClientOnly', cat: 'travel', desc: 'Показывает наглядное превью места назначения при взгляде на портал и помогает быстро ориентироваться в базе.' },
-        { id: 'OdinPlus-TeleportCreatures', name: 'TeleportCreatures', author: 'OdinPlus', version: '0.4.0', side: 'ServerAndClient', cat: 'travel', desc: 'Разрешает проводить приручённых питомцев и лошадей через порталы, чтобы команда могла перевозить животных на новые базы.' },
+        { id: 'OdinPlus-TeleportCreatures', name: 'TeleportCreatures', author: 'OdinPlus', version: '0.4.1', side: 'ServerAndClient', cat: 'travel', desc: 'Разрешает проводить приручённых питомцев и лошадей через порталы, чтобы команда могла перевозить животных на новые базы.' },
         { id: 'Neobotics-QuietPortals', name: 'QuietPortals', author: 'Neobotics', version: '1.0.0', side: 'ClientOnly', cat: 'travel', desc: 'Снижает громкость постоянного гула порталов рядом с домом, сохраняя уютную атмосферу в залах телепортации.' },
         { id: 'Goldenrevolver-Instantly_Destroy_Boats_And_Carts', name: 'Instantly Destroy Boats And Carts', author: 'Goldenrevolver', version: '1.0.5', side: 'ClientOnly', cat: 'travel', desc: 'Безопасная и быстрая разборка лодок и тележек молотом с возвратом ресурсов вместо долгого разбивания оружием.' },
 
@@ -220,7 +220,7 @@
         { id: 'Advize-PlantEverything', name: 'PlantEverything', author: 'Advize', version: '1.21.4', side: 'ServerAndClient', cat: 'build', desc: 'Даёт высаживать кусты ягод, грибы, чертополох, цветы и декоративные деревья прямо у своей базы.' },
         { id: 'VentureValheim-Venture_Farm_Grid', name: 'Venture Farm Grid', author: 'VentureValheim', version: '1.0.0', side: 'ClientOnly', cat: 'build', desc: 'Показывает ровную сетку при посадке культур с идеальным шагом, чтобы растения не мешали друг другу расти.' },
         { id: 'Advize-StumpsRegrow', name: 'StumpsRegrow', author: 'Advize', version: '1.1.0', side: 'ServerAndClient', cat: 'build', desc: 'Оставленные пни через несколько игровых дней постепенно отрастают обратно в деревья, сохраняя леса вокруг базы живыми.' },
-        { id: 'JoelOliMclean-NoRainDamage', name: 'NoRainDamage', author: 'JoelOliMclean', version: '1.3.2', side: 'ClientOnly', cat: 'build', desc: 'Отключает некрасивое гниение и повреждение открытых деревянных построек от дождя, сохраняя опрятный вид пирсов и мостов.' },
+        { id: 'JoelOliMclean-NoRainDamage', name: 'NoRainDamage', author: 'JoelOliMclean', version: '1.3.2', side: 'ClientOnly', cat: 'build', desc: 'Отключает гниение и повреждение открытых деревянных построек от дождя (визуально и по прочности в рамках клиента), сохраняя опрятный вид пирсов и мостов.' },
         { id: 'JereKuusela-Smoke_Collision', name: 'Smoke Collision', author: 'JereKuusela', version: '1.10.0', side: 'ServerAndClient', cat: 'build', desc: 'Пропускает дым сквозь железные решётки и ажурные перекрытия, чтобы красивые камины и вытяжки работали без удушья.' },
         { id: 'TastyChickenLegs-TimedTorchesStayLit', name: 'TimedTorchesStayLit', author: 'TastyChickenLegs', version: '1.4.2', side: 'ServerAndClient', cat: 'build', desc: 'Факелы и жаровни сами зажигаются на закате и горят в дождь без постоянного подбрасывания смолы; доступен режим Вкл/Выкл/Таймер.' },
 
@@ -244,7 +244,7 @@
         { id: 'nbusseneau-Better_Cartography_Table', name: 'Better Cartography Table', author: 'nbusseneau', version: '1.0.0', side: 'ServerAndClient', cat: 'ui', desc: 'Улучшенный обмен картами и метками через стол картографа, чтобы команда не теряла и не перемешивала личные пины.' },
         { id: 'shudnal-ConfigurationManager', name: 'ConfigurationManager', author: 'shudnal', version: '1.1.28', side: 'ClientOnly', cat: 'ui', desc: 'Внутриигровое меню настроек всех модов по клавише F1 с удобным поиском и подсказками параметров.' },
         { id: 'Stonaar-ValheimSkipIntro', name: 'ValheimSkipIntro', author: 'Stonaar', version: '1.1.0', side: 'ClientOnly', cat: 'ui', desc: 'Пропускает стартовые заставки и логотипы при запуске клиента, сразу открывая главное меню игры.' },
-        { id: 'Owl-ValheimRuCloudBridge', name: 'ValheimRuCloudBridge', author: 'Owl', version: '1.4.8', side: 'ClientOnly', cat: 'ui', desc: 'Мост сборки: русские переводы, VNEI без мусора с уровнями станций, Подвесная табличка и кормушка для животных, фиксы физики, HUD, OdinHorse, портала и сундуков, бинды и проверка версии сборки (PackVersionGuard, порог 1.4.8).' },
+        { id: 'Owl-ValheimRuCloudBridge', name: 'ValheimRuCloudBridge', author: 'Owl', version: '2.0.0', side: 'ClientOnly', cat: 'ui', desc: 'Мост сборки v2.0.0 (VPB 2.0.0 / VSP 2.4.0): русские переводы, VNEI без мусора с уровнями станций, Подвесная табличка и кормушка для животных (включая диких), фикс розового шейдера комбикорма, якорь OdinHorse, фиксы физики, HUD и портала, бинды и проверка версии сборки (PackVersionGuard, порог 2.0.0).' },
 
         // 7. Технические фиксы сети, движка, звука и плавности работы (5)
         { id: 'MidnightMods-ValheimCommunityPatch', name: 'ValheimCommunityPatch', author: 'MidnightMods', version: '0.52.1', side: 'ServerAndClient', cat: 'tech', desc: 'Крупный набор исправлений ванильных ошибок Valheim 1.0 и точечных улучшений стабильности без изменения баланса.' },
